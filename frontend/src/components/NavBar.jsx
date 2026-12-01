@@ -41,6 +41,10 @@ const navLinks = [
     href: "/projects",
   },
   {
+    label: "Resources",
+    href: "/resources",
+  },
+  {
     label: "Sponsors",
     href: "/sponsors",
   },
