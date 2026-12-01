@@ -13,6 +13,7 @@ import HomeStorySection from "./components/HomeStorySection";
 import InstallPartyPage from "./components/InstallPartyPage";
 import LoadingScreen from "./components/LoadingScreen";
 import NavBar from "./components/NavBar";
+import ProjectsPage from "./components/ProjectsPage";
 import ShirtSection from "./components/ShirtSection";
 import SponsorsSection from "./components/SponsorsSection";
 
@@ -311,6 +312,11 @@ function App() {
           <Route
             path="/calendar"
             element={<EventCalendar />}
+          />
+
+          <Route
+            path="/projects"
+            element={<ProjectsPage />}
           />
 
           {/* ================================================== */}
