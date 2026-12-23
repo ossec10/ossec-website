@@ -1,49 +1,57 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  CircleHelp,
+  Compass,
+  House,
+  MessageCircle,
+  UsersRound,
+} from "lucide-react";
 
-import confusedMascot from "../assets/confused_mascot.png";
-import sadMascot from "../assets/sad_mascot.png";
-import excitedMascot from "../assets/excited_mascot.png";
-import neutralMascot from "../assets/neutral_mascot.png";
+import JoinLink from "./JoinLink";
+
+import confusedMascot from "../assets/confused_mascot.webp";
+import sadMascot from "../assets/sad_mascot.webp";
+import excitedMascot from "../assets/excited_mascot.webp";
+import neutralMascot from "../assets/neutral_mascot.webp";
 
 import { AnimatedList } from "@/components/ui/animated-list";
-import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 
 const steps = [
   {
     number: "01",
     label: "Arrival",
-    icon: "⌂",
-    title: "A new student enters ENSI",
+    icon: House,
+    title: "You just arrived at ENSI",
     description:
-      "Everything feels new. There are many clubs, activities and paths, but he still does not know where he belongs.",
+      "Everything feels new. There are many clubs, activities and paths, and you do not know yet where you belong.",
     quote: "Where do I belong?",
     accent: "#2A7999",
   },
   {
     number: "02",
     label: "Lost",
-    icon: "?",
-    title: "He starts feeling lost",
+    icon: CircleHelp,
+    title: "You start feeling lost",
     description:
-      "He wants to learn, create and meet people who share his curiosity, but he has not yet found the right community.",
+      "You want to learn, create and meet people who share your curiosity, but you have not found the right community yet.",
     quote: "Maybe there is no place for me...",
     accent: "#122150",
   },
   {
     number: "03",
     label: "Meeting",
-    icon: "✉",
+    icon: MessageCircle,
     title: "Then Trafalgar reaches out",
     description:
-      "A simple conversation introduces him to OSSEC and opens the door to the world of cybersecurity.",
+      "A simple conversation introduces you to OSSEC and opens the door to the world of cybersecurity.",
     quote: "Have you ever explored cybersecurity?",
     accent: "#2A7999",
   },
   {
     number: "04",
     label: "Discovery",
-    icon: "◆",
-    title: "He discovers OSSEC",
+    icon: Compass,
+    title: "You discover OSSEC",
     description:
       "CTF challenges, workshops, teamwork and cybersecurity suddenly become more than words. They become opportunities.",
     quote: "This is exactly what I was searching for!",
@@ -52,11 +60,11 @@ const steps = [
   {
     number: "05",
     label: "Belonging",
-    icon: "✦",
-    title: "He finally finds his place",
+    icon: UsersRound,
+    title: "You finally find your place",
     description:
-      "He did not simply discover a club. He found a community where he could learn, compete, create and grow.",
-    quote: "Now your journey can begin too.",
+      "You did not simply discover a club. You found a community where you can learn, compete, create and grow.",
+    quote: "Now your journey can begin.",
     accent: "#122150",
   },
 ];
@@ -135,10 +143,10 @@ const TrafalgarNotification = ({ message }) => {
 
               <span
                 className="
-                  text-[10px]
+                  text-[12px]
                   font-medium
-                  text-[#122150]/35
-                  dark:text-white/35
+                  text-[#122150]/70
+                  dark:text-white/65
                 "
               >
                 now
@@ -152,8 +160,8 @@ const TrafalgarNotification = ({ message }) => {
               text-xs leading-5
 
               sm:text-sm
-              text-[#122150]/60
-              dark:text-white/60
+              text-[#122150]/70
+              dark:text-white/65
             "
           >
             {message}
@@ -291,25 +299,7 @@ const HomeStorySection = () => {
 
       <div className="relative mx-auto mt-5 w-full min-w-0 max-w-7xl sm:mt-8">
         {/* Section badge */}
-        <div className="mb-5 flex justify-center sm:mb-8">
-          <span
-            className="
-              inline-flex rounded-full
-              border border-[#2A7999]/20
-              bg-[#2A7999]/10
-              px-3 py-1.5
-              text-[10px] font-semibold uppercase
-
-              sm:px-4 sm:py-2 sm:text-xs
-              tracking-[0.2em]
-              text-[#2A7999]
-            "
-          >
-            OSSEC Story
-          </span>
-        </div>
-
-        {/* Desktop story trail */}
+{/* Desktop story trail */}
         <div className="mb-8 hidden md:block">
           <div className="relative mx-auto max-w-4xl">
             <div
@@ -375,22 +365,22 @@ const HomeStorySection = () => {
                             ? "scale-110 border-[#2A7999] bg-[#2A7999] text-white shadow-lg shadow-[#2A7999]/25"
                             : isUnlocked
                               ? "border-[#122150]/10 bg-white text-[#122150] group-hover:border-[#2A7999]/40 dark:border-white/10 dark:bg-[#0D1629] dark:text-white"
-                              : "border-[#122150]/10 bg-white text-[#122150]/40 dark:border-white/10 dark:bg-[#0D1629] dark:text-white/40"
+                              : "border-[#122150]/10 bg-white text-[#122150]/70 dark:border-white/10 dark:bg-[#0D1629] dark:text-white/65"
                         }
                       `}
                     >
-                      {step.icon}
+                      <step.icon size={18} strokeWidth={1.8} aria-hidden="true" />
                     </span>
 
                     <span
                       className={`
-                        text-[11px] font-semibold
+                        text-[12px] font-semibold
                         uppercase tracking-[0.14em]
 
                         ${
                           isActive
-                            ? "text-[#2A7999]"
-                            : "text-[#122150]/45 dark:text-white/40"
+                            ? "text-brand"
+                            : "text-[#122150]/70 dark:text-white/65"
                         }
                       `}
                     >
@@ -466,11 +456,8 @@ const HomeStorySection = () => {
                 <span
                   className="
                     text-xs font-semibold uppercase
-                    tracking-[0.22em]
+                    text-brand
                   "
-                  style={{
-                    color: activeStep.accent,
-                  }}
                 >
                   {activeStep.label}
                 </span>
@@ -494,9 +481,9 @@ const HomeStorySection = () => {
                 className="
                   mt-4 max-w-xl
                   text-sm leading-6
-                  text-[#122150]/65
+                  text-[#122150]/70
 
-                  dark:text-white/60
+                  dark:text-white/65
 
                   sm:mt-6 sm:text-lg sm:leading-8
                 "
@@ -536,10 +523,10 @@ const HomeStorySection = () => {
                     text-xs font-medium
 
                     sm:mt-6 sm:text-sm
-                    text-[#2A7999]
+                    text-brand
                   "
                 >
-                  Tap the mascot to explore his story.
+                  Tap the penguin to start the story.
                 </p>
               )}
 
@@ -549,17 +536,16 @@ const HomeStorySection = () => {
                   className="
                     mt-6
                     text-sm font-medium
-                    text-[#2A7999]
+                    text-brand
                   "
                 >
-                  Someone has noticed that he feels lost…
+                  Someone has noticed that you feel lost.
                 </p>
               )}
 
               {/* Final CTA */}
               {currentStep === 4 && (
-                <a
-                  href="#join"
+                <JoinLink
                   className="
                     group
                     mt-8 inline-flex
@@ -578,27 +564,10 @@ const HomeStorySection = () => {
                     dark:hover:bg-[#348CAD]
                   "
                 >
-                  <AnimatedShinyText
-                    className="
-                      inline-flex
-                      items-center gap-3
-                      text-sm font-semibold
-                      text-white
-                    "
-                  >
-                    <span>Join OSSEC</span>
-
-                    <span
-                      className="
-                        transition-transform
-                        duration-300
-                        group-hover:translate-x-1
-                      "
-                    >
-                      →
-                    </span>
-                  </AnimatedShinyText>
-                </a>
+                  <span className="text-sm font-semibold text-white">
+                    Join OSSEC
+                  </span>
+                </JoinLink>
               )}
             </div>
 
@@ -902,7 +871,7 @@ const HomeStorySection = () => {
                               text-xs font-semibold
                               uppercase
                               tracking-[0.14em]
-                              text-[#2A7999]
+                              text-brand
                             "
                           >
                             Open message
@@ -911,7 +880,7 @@ const HomeStorySection = () => {
                           <span
                             className="
                               text-lg
-                              text-[#2A7999]
+                              text-brand
                               transition-transform duration-300
                               group-hover:translate-x-1
                             "
@@ -1010,7 +979,7 @@ const HomeStorySection = () => {
                           Trafalgar
                         </p>
 
-                        <p className="text-xs text-[#2A7999]">
+                        <p className="text-xs text-brand">
                           Online now
                         </p>
                       </div>
@@ -1256,7 +1225,7 @@ const HomeStorySection = () => {
                     <span
                       className="
                         block
-                        text-[10px]
+                        text-[12px]
                         font-semibold
                         uppercase
                         tracking-[0.2em]
@@ -1276,7 +1245,7 @@ const HomeStorySection = () => {
                         sm:text-xl
                       "
                     >
-                      OSSEC ◆
+                      OSSEC
                     </span>
                   </button>
                 </div>
@@ -1320,7 +1289,7 @@ const HomeStorySection = () => {
                       left-[12%]
                       top-[15%]
                       text-3xl
-                      text-[#2A7999]
+                      text-brand
 
                       sm:left-[15%]
                       sm:top-[19%]

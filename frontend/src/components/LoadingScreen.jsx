@@ -1,4 +1,11 @@
-import logo from "../assets/logo.png";
+import { useEffect, useState } from "react";
+
+import logo from "../assets/logo.webp";
+
+const MIN_TIME = 3000; // The last link is drawn after about 2.5 seconds.
+const STILL_TIME = 1200; // Reduced motion: everything is there at once.
+const MAX_TIME = 5000; // Never keep a slow connection waiting longer.
+const FADE_TIME = 700;
 
 const primaryNodes = [
   { id: "open-source", label: "OPEN SOURCE", x: 50, y: 16, delay: 180 },
@@ -17,11 +24,11 @@ const primaryNodes = [
 const satelliteNodes = [
   { id: "s1", x: 45, y: 8, parent: "open-source", delay: 940 },
   { id: "s2", x: 56, y: 8, parent: "open-source", delay: 1000 },
-  { id: "s3", x: 69, y: 24, parent: "projects", delay: 1060 },
+  { id: "s3", x: 70, y: 29, parent: "projects", delay: 1060 },
   { id: "s4", x: 90, y: 36, parent: "security", delay: 1120 },
   { id: "s5", x: 91, y: 61, parent: "events", delay: 1180 },
   { id: "s6", x: 81, y: 80, parent: "community", delay: 1240 },
-  { id: "s7", x: 64, y: 89, parent: "builders", delay: 1300 },
+  { id: "s7", x: 67, y: 91, parent: "builders", delay: 1300 },
   { id: "s8", x: 49, y: 91, parent: "research", delay: 1360 },
   { id: "s9", x: 31, y: 89, parent: "research", delay: 1420 },
   { id: "s10", x: 16, y: 79, parent: "share", delay: 1480 },
@@ -49,7 +56,87 @@ const primaryNodeMap = Object.fromEntries(
   primaryNodes.map((node) => [node.id, node]),
 );
 
-const LoadingScreen = ({ isLeaving }) => {
+const LINE_TIME = 420;
+const ARRIVAL_TIME = 180; // The line has nearly reached its circle by then.
+
+// A link starts once the circle it leaves from is there, and the circle it
+// reaches appears as the line arrives.
+const links = [
+  ...primaryNodes.map((node) => ({
+    id: `hub-${node.id}`,
+    from: { x: 50, y: 50 },
+    to: node,
+    delay: node.delay,
+    className: "stroke-[#2A7999]/45 [stroke-width:1.5px]",
+  })),
+  ...crossLinks.map(({ from, to }) => {
+    const ends = [primaryNodeMap[from], primaryNodeMap[to]];
+
+    return {
+      id: `${from}-${to}`,
+      from: ends[0],
+      to: ends[1],
+      delay: Math.max(ends[0].delay, ends[1].delay) + LINE_TIME,
+      className: "stroke-[#2A7999]/25 [stroke-width:1px]",
+    };
+  }),
+  ...satelliteNodes.map((node) => ({
+    id: `satellite-${node.id}`,
+    from: primaryNodeMap[node.parent],
+    to: node,
+    delay: node.delay,
+    className: "stroke-[#2A7999]/30 [stroke-width:1px]",
+  })),
+];
+
+const LoadingScreen = ({ onLeave, onDone }) => {
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  useEffect(() => {
+    const startedAt = performance.now();
+    let leaveTimer;
+    let doneTimer;
+
+    const leave = () => {
+      clearTimeout(leaveTimer);
+      if (doneTimer) return;
+
+      setIsLeaving(true);
+      onLeave();
+      doneTimer = setTimeout(onDone, FADE_TIME);
+    };
+
+    const leaveAt = (time) => {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(leave, time - (performance.now() - startedAt));
+    };
+
+    const isStill = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const handleLoad = () => leaveAt(isStill ? STILL_TIME : MIN_TIME);
+    const handleKey = (event) => {
+      if (event.key === "Escape") leave();
+    };
+
+    if (document.readyState === "complete") {
+      handleLoad();
+    } else {
+      leaveAt(MAX_TIME);
+      window.addEventListener("load", handleLoad);
+    }
+
+    window.addEventListener("keydown", handleKey);
+
+    return () => {
+      clearTimeout(leaveTimer);
+      clearTimeout(doneTimer);
+      window.removeEventListener("load", handleLoad);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [onLeave, onDone]);
+
   return (
     <div
       className={`
@@ -81,26 +168,26 @@ const LoadingScreen = ({ isLeaving }) => {
           @keyframes ossecNodeIn {
             0% {
               opacity: 0;
-              transform: translate(-50%, -50%) scale(0.25);
+              transform: scale(0.25);
             }
             70% {
               opacity: 1;
-              transform: translate(-50%, -50%) scale(1.08);
+              transform: scale(1.08);
             }
             100% {
               opacity: 1;
-              transform: translate(-50%, -50%) scale(1);
+              transform: scale(1);
             }
           }
 
           @keyframes ossecTinyNodeIn {
             0% {
               opacity: 0;
-              transform: translate(-50%, -50%) scale(0.3);
+              transform: scale(0.3);
             }
             100% {
               opacity: 1;
-              transform: translate(-50%, -50%) scale(1);
+              transform: scale(1);
             }
           }
 
@@ -129,15 +216,15 @@ const LoadingScreen = ({ isLeaving }) => {
           @keyframes ossecHubIn {
             0% {
               opacity: 0;
-              transform: translate(-50%, -50%) scale(0.45);
+              transform: scale(0.45);
             }
             70% {
               opacity: 1;
-              transform: translate(-50%, -50%) scale(1.06);
+              transform: scale(1.06);
             }
             100% {
               opacity: 1;
-              transform: translate(-50%, -50%) scale(1);
+              transform: scale(1);
             }
           }
 
@@ -191,7 +278,7 @@ const LoadingScreen = ({ isLeaving }) => {
             stroke-dasharray: 1;
             stroke-dashoffset: 1;
             opacity: 0;
-            animation: ossecLineIn 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: ossecLineIn ${LINE_TIME}ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
           }
 
           .ossec-node {
@@ -204,7 +291,11 @@ const LoadingScreen = ({ isLeaving }) => {
             animation: ossecTinyNodeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
           }
 
+          /* The dark halo keeps a link from striking through its label. */
           .ossec-label {
+            text-shadow:
+              0 0 2px #080D1A, 0 0 3px #080D1A, 0 0 4px #080D1A,
+              0 0 5px #080D1A, 0 0 6px #080D1A, 0 0 7px #080D1A;
             opacity: 0;
             animation: ossecLabelIn 380ms ease-out forwards;
           }
@@ -241,6 +332,7 @@ const LoadingScreen = ({ isLeaving }) => {
             .ossec-status-dot {
               animation: none !important;
               opacity: 1 !important;
+              stroke-dashoffset: 0 !important;
             }
           }
         `}
@@ -318,78 +410,40 @@ const LoadingScreen = ({ isLeaving }) => {
             "
           />
 
-          {/* svg connections */}
+          {/* Links: same percentages as the circles, so both always meet */}
           <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
-            {primaryNodes.map((node) => (
+            {links.map((link) => (
               <line
-                key={`center-${node.id}`}
-                x1="50"
-                y1="50"
-                x2={node.x}
-                y2={node.y}
+                key={link.id}
+                x1={`${link.from.x}%`}
+                y1={`${link.from.y}%`}
+                x2={`${link.to.x}%`}
+                y2={`${link.to.y}%`}
                 pathLength="1"
-                className="ossec-line stroke-[#2A7999]/45 [stroke-width:0.23]"
-                style={{ animationDelay: `${node.delay}ms` }}
+                className={`ossec-line ${link.className}`}
+                style={{ animationDelay: `${link.delay}ms` }}
               />
             ))}
-
-            {crossLinks.map((link) => {
-              const fromNode = primaryNodeMap[link.from];
-              const toNode = primaryNodeMap[link.to];
-
-              return (
-                <line
-                  key={`${link.from}-${link.to}`}
-                  x1={fromNode.x}
-                  y1={fromNode.y}
-                  x2={toNode.x}
-                  y2={toNode.y}
-                  pathLength="1"
-                  className="ossec-line stroke-[#2A7999]/20 [stroke-width:0.16]"
-                  style={{ animationDelay: `${link.delay}ms` }}
-                />
-              );
-            })}
-
-            {satelliteNodes.map((node) => {
-              const parent = primaryNodeMap[node.parent];
-
-              return (
-                <line
-                  key={`sat-line-${node.id}`}
-                  x1={parent.x}
-                  y1={parent.y}
-                  x2={node.x}
-                  y2={node.y}
-                  pathLength="1"
-                  className="ossec-line stroke-[#2A7999]/20 [stroke-width:0.12]"
-                  style={{ animationDelay: `${node.delay}ms` }}
-                />
-              );
-            })}
           </svg>
 
           {/* primary nodes */}
           {primaryNodes.map((node) => (
             <div
               key={node.id}
-              className="ossec-node absolute z-10"
+              className="ossec-node absolute z-10 -translate-x-1/2 -translate-y-1/2"
               style={{
                 left: `${node.x}%`,
                 top: `${node.y}%`,
-                animationDelay: `${node.delay}ms`,
+                animationDelay: `${node.delay + ARRIVAL_TIME}ms`,
               }}
             >
               <div
                 className="
                   relative
                   flex h-8 w-8
-                  -translate-x-1/2 -translate-y-1/2
                   items-center justify-center
                   rounded-full border border-[#2A7999]/40
                   bg-[#091221]
@@ -425,7 +479,7 @@ const LoadingScreen = ({ isLeaving }) => {
                   md:text-[8px]
                 "
                 style={{
-                  animationDelay: `${node.delay + 260}ms`,
+                  animationDelay: `${node.delay + ARRIVAL_TIME + 200}ms`,
                 }}
               >
                 {node.label}
@@ -437,18 +491,17 @@ const LoadingScreen = ({ isLeaving }) => {
           {satelliteNodes.map((node) => (
             <div
               key={node.id}
-              className="ossec-tiny-node absolute z-[8]"
+              className="ossec-tiny-node absolute z-[8] -translate-x-1/2 -translate-y-1/2"
               style={{
                 left: `${node.x}%`,
                 top: `${node.y}%`,
-                animationDelay: `${node.delay}ms`,
+                animationDelay: `${node.delay + ARRIVAL_TIME}ms`,
               }}
             >
               <div
                 className="
                   relative
                   h-3.5 w-3.5
-                  -translate-x-1/2 -translate-y-1/2
                   rounded-full border border-[#2A7999]/20
                   bg-[#0A1422]
                   shadow-[0_0_10px_rgba(42,121,153,0.08)]
@@ -469,8 +522,7 @@ const LoadingScreen = ({ isLeaving }) => {
 
           {/* central hub with logo */}
           <div
-            className="ossec-hub absolute left-1/2 top-1/2 z-20"
-            style={{ transform: "translate(-50%, -50%)" }}
+            className="ossec-hub absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
           >
             <div
               className="

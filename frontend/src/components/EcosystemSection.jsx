@@ -1,133 +1,74 @@
 import { useState } from "react";
 
 import {
-  ChevronDown,
+  ArrowRight,
   ChevronRight,
   FileText,
   Folder,
   FolderOpen,
 } from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { archive } from "../data/projects";
 
 /* ======================================================== */
 /* ECOSYSTEM                                                */
 /* ======================================================== */
 
-const ecosystemCategories = [
-  {
-    id: "open-source",
-    name: "Open Source",
-    items: [
-      "GNU / Linux",
-      "Knowledge Sharing",
-      "OSSEC Magazine",
-    ],
-  },
-  {
-    id: "learning",
-    name: "Learning",
-    items: [
-      "Workshops",
-      "Competitions",
-      "Hackathons",
-    ],
-  },
-  {
-    id: "cybersecurity",
-    name: "Cybersecurity",
-    items: [
-      "Security Challenges",
-      "CTF & Competitions",
-      "Technical Projects",
-    ],
-  },
-  {
-    id: "events",
-    name: "Events",
-    items: [
-      "Install Party",
-      "TuniHack",
-      "Capture The Cup",
-      "Fork & Flag",
-    ],
-  },
-  {
-    id: "community",
-    name: "Community",
-    items: [
-      "Collaboration",
-      "Innovation",
-      "Dare To Share",
-    ],
-  },
-];
-
-/* ======================================================== */
-/* PROJECTS                                                 */
-/* ======================================================== */
-
-const projectCategories = [
-  {
-    id: "ai-data",
-    name: "AI & Data",
-    projects: [
-      {
-        id: "network-traffic-anomaly-defender",
-        number: "01",
-        name: "Network Traffic Anomaly Defender",
-        type: "Last year",
-      },
-      {
-        id: "phishing-analyser",
-        number: "02",
-        name: "Phishing Analyser",
-        type: "Last year",
-      },
-      {
-        id: "threat-intelligence-dashboard",
-        number: "03",
-        name: "Threat Intelligence Dashboard",
-        type: "Concept",
-      },
-    ],
-  },
-
-  {
-    id: "cybersecurity-projects",
-    name: "Cybersecurity",
-    projects: [
-      {
-        id: "malware-sandbox",
-        number: "04",
-        name: "Malware Sandbox",
-        type: "Last year",
-      },
-      {
-        id: "ctf-platform",
-        number: "05",
-        name: "CTF Platform",
-        type: "Last year",
-      },
-      {
-        id: "secure-file-scanner",
-        number: "06",
-        name: "Secure File Scanner",
-        type: "Concept",
-      },
-    ],
-  },
-
-  {
-    id: "open-source-projects",
-    name: "Open Source",
-    projects: [
-      {
-        id: "honeybot",
-        number: "07",
-        name: "HoneyBot",
-        type: "Last year",
-      },
-    ],
-  },
+// The two columns of the ecosystem view. Entries with a `to` open that part
+// of the site.
+const ecosystemColumns = [
+  [
+    {
+      id: "open-source",
+      name: "Open Source",
+      items: [
+        { name: "GNU / Linux", to: "/install-party" },
+        { name: "Knowledge Sharing", to: "/resources" },
+        { name: "OSSEC Magazine" },
+      ],
+    },
+    {
+      id: "learning",
+      name: "Learning",
+      items: [
+        { name: "Workshops" },
+        { name: "Competitions", to: "/events" },
+        { name: "Hackathons", to: "/tunihack" },
+      ],
+    },
+    {
+      id: "cybersecurity",
+      name: "Cybersecurity",
+      items: [
+        { name: "Security Challenges", to: "/resources" },
+        { name: "CTF & Competitions", to: "/events" },
+        { name: "Technical Projects", to: "/projects" },
+      ],
+    },
+  ],
+  [
+    {
+      id: "events",
+      name: "Events",
+      items: [
+        { name: "Install Party", to: "/install-party" },
+        { name: "TuniHack", to: "/tunihack" },
+        { name: "Capture The Cup", to: "/events" },
+        { name: "Way of the Warrior", to: "/events" },
+        { name: "Code Clash", to: "/events" },
+      ],
+    },
+    {
+      id: "community",
+      name: "Community",
+      items: [
+        { name: "Collaboration" },
+        { name: "Innovation" },
+        { name: "Dare To Share" },
+      ],
+    },
+  ],
 ];
 
 /* ======================================================== */
@@ -181,592 +122,134 @@ const windowModes = [
 ];
 
 /* ======================================================== */
-/* ECOSYSTEM FOLDER                                         */
+/* ECOSYSTEM VIEW                                           */
 /* ======================================================== */
 
-const EcosystemFolder = ({
-  category,
-  isOpen,
-  onToggle,
-}) => {
+const panelStyle =
+  "h-full rounded-[1.25rem] border border-[#122150]/8 bg-[#F8FBFC]/80 dark:border-white/10 dark:bg-[#080D1A]/50 sm:rounded-[1.5rem]";
+
+const rowStyle =
+  "flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left";
+
+const EcosystemItem = ({ item }) => {
+  const icon = (
+    <FileText
+      size={15}
+      strokeWidth={1.6}
+      aria-hidden="true"
+      className="shrink-0 opacity-70"
+    />
+  );
+
+  if (!item.to) {
+    return (
+      <span
+        className={`${rowStyle} text-sm text-[#122150]/70 dark:text-white/65`}
+      >
+        {icon}
+        {item.name}
+      </span>
+    );
+  }
+
+  return (
+    <Link
+      to={item.to}
+      className={`${rowStyle} group/item text-sm font-medium text-[#122150] transition-colors duration-200 hover:bg-[#2A7999]/12 hover:text-brand dark:text-white`}
+    >
+      {icon}
+      {item.name}
+      <ArrowRight
+        size={14}
+        aria-hidden="true"
+        className="ml-auto shrink-0 text-brand transition-transform duration-200 group-hover/item:translate-x-0.5"
+      />
+    </Link>
+  );
+};
+
+const EcosystemFolder = ({ category, isOpen, onToggle }) => {
+  const FolderIcon = isOpen ? FolderOpen : Folder;
+
   return (
     <div>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="
-          flex
-          w-full
-          items-center
-
-          gap-1.5
-
-          rounded-lg
-
-          py-[2px]
-
-          text-left
-
-          transition-colors
-          duration-200
-
-          hover:text-[#2A7999]
-
-          sm:gap-2
-          sm:py-[3px]
-
-          lg:py-[1px]
-        "
+        className={`${rowStyle} text-[15px] font-semibold transition-colors duration-200 hover:bg-[#122150]/5 dark:hover:bg-white/5`}
       >
-        {isOpen ? (
-          <ChevronDown
-            size={12}
-            strokeWidth={1.7}
-            className="
-              shrink-0
-              text-[#2A7999]
-
-              sm:size-[14px]
-            "
-          />
-        ) : (
-          <ChevronRight
-            size={12}
-            strokeWidth={1.7}
-            className="
-              shrink-0
-              text-[#2A7999]
-
-              sm:size-[14px]
-            "
-          />
-        )}
-
-        {isOpen ? (
-          <FolderOpen
-            size={14}
-            strokeWidth={1.7}
-            className="
-              shrink-0
-              text-[#2A7999]
-
-              sm:size-4
-            "
-          />
-        ) : (
-          <Folder
-            size={14}
-            strokeWidth={1.7}
-            className="
-              shrink-0
-              text-[#2A7999]
-
-              sm:size-4
-            "
-          />
-        )}
-
-        <span
-          className="
-            text-[11px]
-            font-medium
-
-            leading-4
-
-            text-[#122150]/90
-
-            dark:text-white/90
-
-            sm:text-sm
-            sm:leading-5
-
-            lg:leading-[1.15rem]
-          "
-        >
-          {category.name}
-        </span>
+        <FolderIcon
+          size={17}
+          strokeWidth={1.7}
+          aria-hidden="true"
+          className="shrink-0 text-brand"
+        />
+        {category.name}
+        <ChevronRight
+          size={15}
+          aria-hidden="true"
+          className={`ml-auto shrink-0 text-brand transition-transform duration-300 ${
+            isOpen ? "rotate-90" : ""
+          }`}
+        />
       </button>
 
+      {/* `inert` keeps the entries of a closed folder out of reach. */}
       <div
-        className={`
-          grid
-
-          transition-[grid-template-rows,opacity]
-          duration-300
-          ease-out
-
-          ${
-            isOpen
-              ? "grid-rows-[1fr] opacity-100"
-              : "grid-rows-[0fr] opacity-0"
-          }
-        `}
+        inert={!isOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
       >
-        <div className="overflow-hidden">
-          <div
-            className="
-              ml-[19px]
-
-              border-l
-              border-[#2A7999]/15
-
-              pl-3
-
-              sm:ml-[22px]
-              sm:pl-3.5
-            "
-          >
-            {category.items.map((item) => (
-              <div
-                key={item}
-                className="
-                  flex
-                  items-center
-
-                  gap-2
-
-                  py-[1px]
-
-                  sm:py-[2px]
-
-                  lg:py-[1px]
-                "
-              >
-                <FileText
-                  size={11}
-                  strokeWidth={1.6}
-                  className="
-                    shrink-0
-
-                    text-[#122150]/45
-
-                    dark:text-white/45
-
-                    sm:size-[13px]
-                  "
-                />
-
-                <span
-                  className="
-                    text-[10px]
-
-                    leading-4
-
-                    text-[#122150]/70
-
-                    dark:text-white/70
-
-                    sm:text-[13px]
-                    sm:leading-5
-
-                    lg:leading-[1.1rem]
-                  "
-                >
-                  {item}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <ul className="ml-4 overflow-hidden border-l border-[#2A7999]/25 pl-2">
+          {category.items.map((item) => (
+            <li key={item.name}>
+              <EcosystemItem item={item} />
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 };
 
-/* ======================================================== */
-/* ECOSYSTEM VIEW                                           */
-/* ======================================================== */
-
 const EcosystemView = () => {
-  const [openFolders, setOpenFolders] =
-    useState({
-      "open-source": true,
-      learning: true,
-      cybersecurity: true,
-      events: true,
-      community: true,
-    });
+  // A phone has room for two open folders, larger screens for all of them.
+  const [openFolders, setOpenFolders] = useState(() => {
+    const isWide = window.matchMedia("(min-width: 640px)").matches;
 
-  const toggleFolder = (id) => {
-    setOpenFolders((current) => ({
-      ...current,
-      [id]: !current[id],
-    }));
-  };
+    return Object.fromEntries(
+      ecosystemColumns
+        .flat()
+        .map(({ id }) => [
+          id,
+          isWide || id === "open-source" || id === "events",
+        ]),
+    );
+  });
 
   return (
     <div
-      className="
-        h-full
-
-        overflow-hidden
-
-        rounded-[1.25rem]
-
-        border
-        border-[#122150]/8
-
-        bg-[#F8FBFC]/80
-
-        p-3
-
-        dark:border-white/10
-        dark:bg-[#080D1A]/50
-
-        sm:rounded-[1.5rem]
-        sm:p-4
-
-        lg:p-3.5
-      "
+      className={`${panelStyle} grid content-start gap-x-6 gap-y-1 overflow-y-auto p-2.5 sm:grid-cols-2 sm:p-4`}
     >
-      {/* Root */}
-      <div
-        className="
-          flex
-          items-center
-
-          gap-2
-
-          pb-2
-
-          lg:pb-1.5
-        "
-      >
-        <FolderOpen
-          size={15}
-          strokeWidth={1.7}
-          className="
-            text-[#2A7999]
-
-            sm:size-[18px]
-          "
-        />
-
-        <span
-          className="
-            text-[12px]
-            font-semibold
-
-            text-[#122150]
-
-            dark:text-white
-
-            sm:text-base
-          "
-        >
-          OSSEC
-        </span>
-      </div>
-
-      {/* Folders */}
-      <div
-        className="
-          ml-1
-
-          space-y-[1px]
-
-          sm:ml-2
-          sm:space-y-[2px]
-
-          lg:space-y-0
-        "
-      >
-        {ecosystemCategories.map(
-          (category) => (
+      {ecosystemColumns.map((categories) => (
+        <div key={categories[0].id} className="space-y-1 sm:space-y-2">
+          {categories.map((category) => (
             <EcosystemFolder
               key={category.id}
               category={category}
-              isOpen={
-                openFolders[
-                  category.id
-                ]
-              }
+              isOpen={openFolders[category.id]}
               onToggle={() =>
-                toggleFolder(
-                  category.id,
-                )
+                setOpenFolders((current) => ({
+                  ...current,
+                  [category.id]: !current[category.id],
+                }))
               }
             />
-          ),
-        )}
-      </div>
-    </div>
-  );
-};
-
-/* ======================================================== */
-/* PROJECT CATEGORY                                         */
-/* ======================================================== */
-
-const ProjectCategory = ({
-  category,
-  isOpen,
-  onToggle,
-}) => {
-  return (
-    <div
-      className="
-        overflow-hidden
-
-        rounded-xl
-
-        border
-        border-[#122150]/8
-
-        bg-white/40
-
-        dark:border-white/[0.07]
-        dark:bg-white/[0.025]
-      "
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        className="
-          flex
-          w-full
-
-          items-center
-
-          gap-2
-
-          px-3
-          py-1.5
-
-          text-left
-
-          transition-colors
-
-          hover:bg-[#2A7999]/5
-
-          dark:hover:bg-white/[0.035]
-
-          sm:px-4
-          sm:py-2
-        "
-      >
-        {isOpen ? (
-          <ChevronDown
-            size={13}
-            className="
-              shrink-0
-              text-[#2A7999]
-            "
-          />
-        ) : (
-          <ChevronRight
-            size={13}
-            className="
-              shrink-0
-              text-[#2A7999]
-            "
-          />
-        )}
-
-        {isOpen ? (
-          <FolderOpen
-            size={15}
-            strokeWidth={1.7}
-            className="
-              shrink-0
-              text-[#2A7999]
-            "
-          />
-        ) : (
-          <Folder
-            size={15}
-            strokeWidth={1.7}
-            className="
-              shrink-0
-              text-[#2A7999]
-            "
-          />
-        )}
-
-        <span
-          className="
-            min-w-0
-            flex-1
-
-            text-[11px]
-            font-medium
-
-            text-[#122150]
-
-            dark:text-white
-
-            sm:text-[13px]
-          "
-        >
-          {category.name}
-        </span>
-
-        <span
-          className="
-            flex
-            size-5
-            shrink-0
-
-            items-center
-            justify-center
-
-            rounded-full
-
-            bg-[#2A7999]/10
-
-            text-[8px]
-            font-semibold
-
-            text-[#2A7999]
-
-            sm:text-[9px]
-          "
-        >
-          {category.projects.length}
-        </span>
-      </button>
-
-      <div
-        className={`
-          grid
-
-          transition-[grid-template-rows,opacity]
-          duration-300
-          ease-out
-
-          ${
-            isOpen
-              ? "grid-rows-[1fr] opacity-100"
-              : "grid-rows-[0fr] opacity-0"
-          }
-        `}
-      >
-        <div className="overflow-hidden">
-          <div
-            className="
-              mx-3
-
-              border-l
-              border-[#2A7999]/15
-
-              pb-1
-              pl-3
-
-              sm:mx-4
-              sm:pl-4
-            "
-          >
-            {category.projects.map(
-              (project) => (
-                <div
-                  key={project.id}
-                  className="
-                    flex
-                    min-w-0
-
-                    items-center
-
-                    gap-2
-
-                    py-[4px]
-
-                    sm:gap-2.5
-                    sm:py-[5px]
-                  "
-                >
-                  <div
-                    className="
-                      flex
-                      size-6
-                      shrink-0
-
-                      items-center
-                      justify-center
-
-                      rounded-md
-
-                      bg-[#2A7999]/8
-
-                      text-[#2A7999]
-
-                      sm:size-7
-                    "
-                  >
-                    <FileText
-                      size={12}
-                      strokeWidth={1.7}
-                    />
-                  </div>
-
-                  <div
-                    className="
-                      min-w-0
-                      flex-1
-                    "
-                  >
-                    <p
-                      className="
-                        break-words
-
-                        text-[10px]
-                        font-medium
-
-                        leading-[1.2]
-
-                        text-[#122150]/85
-
-                        dark:text-white/85
-
-                        sm:text-[12px]
-                      "
-                    >
-                      {project.name}
-                    </p>
-
-                    <p
-                      className="
-                        mt-[1px]
-
-                        text-[7px]
-                        font-medium
-
-                        uppercase
-
-                        tracking-[0.09em]
-
-                        text-[#122150]/35
-
-                        dark:text-white/30
-
-                        sm:text-[8px]
-                      "
-                    >
-                      {project.type}
-                    </p>
-                  </div>
-
-                  <span
-                    className="
-                      shrink-0
-
-                      text-[8px]
-                      font-semibold
-
-                      text-[#2A7999]/60
-
-                      sm:text-[9px]
-                    "
-                  >
-                    {project.number}
-                  </span>
-                </div>
-              ),
-            )}
-          </div>
+          ))}
         </div>
-      </div>
+      ))}
     </div>
   );
 };
@@ -775,166 +258,47 @@ const ProjectCategory = ({
 /* PROJECTS VIEW                                            */
 /* ======================================================== */
 
-const ProjectsView = () => {
-  const [openCategories, setOpenCategories] =
-    useState({
-      "ai-data": true,
-      "cybersecurity-projects": true,
-      "open-source-projects": true,
-    });
+const ProjectsView = () => (
+  <div className={`${panelStyle} flex flex-col overflow-hidden`}>
+    <div className="grid min-h-0 flex-1 content-start gap-x-8 gap-y-6 overflow-y-auto p-4 sm:grid-cols-2 sm:p-6">
+      {archive.map((category) => (
+        <section key={category.id}>
+          <h4 className="flex items-center gap-2.5 text-[15px] font-semibold">
+            <FolderOpen
+              size={17}
+              strokeWidth={1.7}
+              aria-hidden="true"
+              className="shrink-0 text-brand"
+            />
+            {category.name}
+          </h4>
 
-  const toggleCategory = (id) => {
-    setOpenCategories((current) => ({
-      ...current,
-      [id]: !current[id],
-    }));
-  };
-
-  return (
-    <div
-      className="
-        flex
-        h-full
-
-        flex-col
-
-        overflow-hidden
-
-        rounded-[1.25rem]
-
-        border
-        border-[#122150]/8
-
-        bg-[#F8FBFC]/80
-
-        dark:border-white/10
-        dark:bg-[#080D1A]/50
-
-        sm:rounded-[1.5rem]
-      "
-    >
-      <div
-        className="
-          shrink-0
-
-          border-b
-          border-[#122150]/8
-
-          px-3
-          py-2
-
-          dark:border-white/10
-
-          sm:px-4
-          sm:py-3
-        "
-      >
-        <div
-          className="
-            flex
-            items-end
-            justify-between
-
-            gap-3
-          "
-        >
-          <div>
-            <p
-              className="
-                text-[8px]
-                font-semibold
-
-                uppercase
-
-                tracking-[0.18em]
-
-                text-[#2A7999]
-
-                sm:text-[9px]
-              "
-            >
-              Project archive
-            </p>
-
-            <h4
-              className="
-                mt-[2px]
-
-                text-[13px]
-                font-semibold
-
-                tracking-[-0.02em]
-
-                sm:text-base
-              "
-            >
-              Built & explored by OSSEC
-            </h4>
-          </div>
-
-          <span
-            className="
-              rounded-full
-
-              bg-[#2A7999]/10
-
-              px-2
-              py-1
-
-              text-[8px]
-              font-semibold
-
-              uppercase
-
-              tracking-[0.1em]
-
-              text-[#2A7999]
-
-              sm:px-2.5
-              sm:text-[9px]
-            "
-          >
-            08 projects
-          </span>
-        </div>
-      </div>
-
-      <div
-        className="
-          min-h-0
-          flex-1
-
-          overflow-hidden
-
-          p-2
-
-          sm:p-2.5
-        "
-      >
-        <div className="space-y-1.5">
-          {projectCategories.map(
-            (category) => (
-              <ProjectCategory
-                key={category.id}
-                category={category}
-                isOpen={
-                  openCategories[
-                    category.id
-                  ]
-                }
-                onToggle={() =>
-                  toggleCategory(
-                    category.id,
-                  )
-                }
-              />
-            ),
-          )}
-        </div>
-      </div>
+          <ul className="mt-2 divide-y divide-[#122150]/8 dark:divide-white/8">
+            {category.projects.map((project) => (
+              <li
+                key={project.id}
+                className="flex items-baseline justify-between gap-3 py-2.5 text-sm leading-5"
+              >
+                <span className="font-medium">{project.name}</span>
+                <span className="shrink-0 text-[13px] text-[#122150]/70 dark:text-white/65">
+                  {project.type}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
-  );
-};
+
+    <Link
+      to="/projects"
+      className="flex min-h-13 shrink-0 items-center justify-between border-t border-[#122150]/8 px-4 text-sm font-semibold text-brand transition-colors duration-200 hover:bg-[#2A7999]/10 dark:border-white/10 sm:px-6"
+    >
+      See all projects
+      <ArrowRight size={17} aria-hidden="true" />
+    </Link>
+  </div>
+);
 
 /* ======================================================== */
 /* GALLERY IMAGE                                            */
@@ -1165,11 +529,20 @@ const EcosystemSection = () => {
   const [activeMode, setActiveMode] =
     useState("ecosystem");
 
-  const activeModeData =
-    windowModes.find(
-      (mode) =>
-        mode.id === activeMode,
-    );
+  const switchWithArrows = (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+
+    if (!step) {
+      return;
+    }
+
+    const index = windowModes.findIndex((mode) => mode.id === activeMode);
+    const next =
+      windowModes[(index + step + windowModes.length) % windowModes.length];
+
+    setActiveMode(next.id);
+    document.getElementById(`window-tab-${next.id}`)?.focus();
+  };
 
   return (
     <section
@@ -1178,8 +551,6 @@ const EcosystemSection = () => {
         relative
 
         overflow-x-clip
-
-        scroll-mt-20
 
         bg-transparent
 
@@ -1190,7 +561,6 @@ const EcosystemSection = () => {
 
         dark:text-white
 
-        sm:scroll-mt-28
         sm:px-8
         sm:py-24
 
@@ -1291,39 +661,7 @@ const EcosystemSection = () => {
         {/* ================================================= */}
 
         <div className="text-center">
-          <span
-            className="
-              inline-flex
-
-              rounded-full
-
-              border
-              border-[#2A7999]/20
-
-              bg-[#2A7999]/10
-
-              px-3
-              py-1.5
-
-              text-[10px]
-              font-semibold
-
-              uppercase
-
-              tracking-[0.18em]
-
-              text-[#2A7999]
-
-              sm:px-4
-              sm:py-2
-              sm:text-xs
-              sm:tracking-[0.2em]
-            "
-          >
-            OSSEC Ecosystem
-          </span>
-
-          <h2
+<h2
             className="
               mx-auto
 
@@ -1346,7 +684,7 @@ const EcosystemSection = () => {
           >
             Learn. Build.
 
-            <span className="text-[#2A7999]">
+            <span className="text-brand">
               {" "}
               Share.
             </span>
@@ -1359,18 +697,17 @@ const EcosystemSection = () => {
               mt-4
               max-w-[330px]
 
-              text-left
+              text-center
 
-              text-[13px]
-              leading-[1.7]
+              text-sm
+              leading-6
 
-              text-[#122150]/60
+              text-[#122150]/70
 
-              dark:text-white/55
+              dark:text-white/65
 
               sm:mt-5
               sm:max-w-2xl
-              sm:text-center
               sm:text-base
               sm:leading-8
 
@@ -1417,27 +754,7 @@ const EcosystemSection = () => {
               lg:self-center
             "
           >
-            <p
-              className="
-                text-center
-
-                text-[10px]
-                font-semibold
-
-                uppercase
-
-                tracking-[0.2em]
-
-                text-[#2A7999]
-
-                sm:text-left
-                sm:text-xs
-              "
-            >
-              Our philosophy
-            </p>
-
-            <h3
+<h3
               className="
                 mx-auto
 
@@ -1465,7 +782,7 @@ const EcosystemSection = () => {
               <span
                 className="
                   block
-                  text-[#2A7999]
+                  text-brand
                 "
               >
                 when it is shared.
@@ -1479,18 +796,19 @@ const EcosystemSection = () => {
                 mt-5
                 max-w-[330px]
 
-                text-left
+                text-center
 
-                text-[13px]
-                leading-[1.7]
+                text-sm
+                leading-6
 
-                text-[#122150]/60
+                text-[#122150]/70
 
-                dark:text-white/55
+                dark:text-white/65
 
                 sm:mx-0
                 sm:mt-6
                 sm:max-w-lg
+                sm:text-left
                 sm:text-base
                 sm:leading-8
               "
@@ -1528,10 +846,13 @@ const EcosystemSection = () => {
                 className="
                   font-pinyon
 
+                  whitespace-nowrap
                   text-5xl
+                  lg:text-4xl
+                  xl:text-5xl
                   leading-none
 
-                  text-[#2A7999]
+                  text-brand
                 "
               >
                 Dare To Share
@@ -1570,9 +891,9 @@ const EcosystemSection = () => {
               dark:border-white/10
               dark:bg-white/[0.04]
 
-              h-[550px]
+              h-[604px]
 
-              sm:h-[590px]
+              sm:h-[608px]
               sm:rounded-[2rem]
               sm:p-6
 
@@ -1602,127 +923,59 @@ const EcosystemSection = () => {
             />
 
             {/* Header */}
-            <div
-              className="
-                relative
-                z-20
 
-                flex
-                shrink-0
-
-                items-center
-                justify-between
-
-                border-b
-                border-[#122150]/8
-
-                pb-3
-
-                dark:border-white/10
-
-                sm:pb-4
-              "
-            >
+            <div className="relative z-20 flex shrink-0 items-center justify-between border-b border-[#122150]/8 pb-3 dark:border-white/10 sm:pb-4">
               <div
-                className="
-                  flex
-                  items-center
-
-                  gap-0.5
-
-                  sm:gap-1
-                "
+                role="tablist"
+                aria-label="Explore OSSEC"
+                onKeyDown={switchWithArrows}
+                className="flex gap-1"
               >
-                {windowModes.map(
-                  (mode) => {
-                    const isActive =
-                      activeMode ===
-                      mode.id;
+                {windowModes.map((mode) => {
+                  const isActive = activeMode === mode.id;
 
-                    return (
-                      <button
-                        key={mode.id}
-                        type="button"
-                        onClick={() =>
-                          setActiveMode(
-                            mode.id,
-                          )
-                        }
-                        aria-label={`Open ${mode.label}`}
-                        aria-pressed={
-                          isActive
-                        }
-                        title={
-                          mode.label
-                        }
-                        className="
-                          group
-
-                          flex
-                          size-7
-
-                          items-center
-                          justify-center
-
-                          rounded-full
-
-                          outline-none
-
-                          sm:size-8
-
-                          focus-visible:ring-2
-                          focus-visible:ring-[#2A7999]/50
-                        "
-                      >
-                        <span
-                          className={`
-                            block
-
-                            size-2.5
-
-                            rounded-full
-
-                            transition-all
-                            duration-300
-
-                            ${
-                              isActive
-                                ? "scale-110 bg-[#2A7999] shadow-[0_0_14px_rgba(42,121,153,0.35)]"
-                                : "bg-[#122150]/15 group-hover:bg-[#2A7999]/45 dark:bg-white/20"
-                            }
-                          `}
-                        />
-                      </button>
-                    );
-                  },
-                )}
+                  return (
+                    <button
+                      key={mode.id}
+                      id={`window-tab-${mode.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls="window-panel"
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => setActiveMode(mode.id)}
+                      className={`min-h-10 rounded-full px-3.5 text-sm font-semibold transition-colors duration-200 sm:px-5 ${
+                        isActive
+                          ? "bg-[#122150] text-white dark:bg-[#2A7999]"
+                          : "text-[#122150]/70 hover:bg-[#2A7999]/12 hover:text-brand dark:text-white/70"
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              <span
-                className="
-                  text-[8px]
-                  font-semibold
-
-                  uppercase
-
-                  tracking-[0.14em]
-
-                  text-[#122150]/35
-
-                  dark:text-white/35
-
-                  sm:text-[10px]
-                  sm:tracking-[0.18em]
-                "
-              >
-                ossec /{" "}
-                {activeModeData?.label}
+              <span aria-hidden="true" className="hidden gap-2 pr-1 sm:flex">
+                {windowModes.map((mode) => (
+                  <span
+                    key={mode.id}
+                    className={`size-2.5 rounded-full transition-colors duration-200 ${
+                      activeMode === mode.id
+                        ? "bg-[#2A7999]"
+                        : "bg-[#122150]/15 dark:bg-white/20"
+                    }`}
+                  />
+                ))}
               </span>
             </div>
 
             {/* Body */}
             <div
               key={activeMode}
+              id="window-panel"
+              role="tabpanel"
+              aria-labelledby={`window-tab-${activeMode}`}
               className="
                 ecosystem-panel-enter
 
@@ -1794,7 +1047,7 @@ const EcosystemSection = () => {
               text-[2.5rem]
               leading-none
 
-              text-[#2A7999]
+              text-brand
             "
           >
             Dare To Share

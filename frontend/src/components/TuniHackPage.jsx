@@ -13,16 +13,28 @@ import events from "../data/events";
 /* MEDIA                                                    */
 /* ======================================================== */
 
-const LAST_EDITION_VIDEO =
-  "/videos/tunihack-previous-edition-h264.mp4";
-
-/*
- * Add this later when the 2024 / 2025 video is ready:
- *
- * const EDITION_2024_2025_VIDEO =
- *   "/videos/tunihack-2024-2025.mp4";
- */
-const EDITION_2024_2025_VIDEO = "";
+// Every edition listed here gets its own player. The first source is a lighter
+// copy (VP9) and browsers that cannot play it use the second one.
+const editionVideos = [
+  {
+    title: "Experience TuniHack",
+    description:
+      "Relive the energy, collaboration and atmosphere of a previous TuniHack edition.",
+    poster: "/videos/tunihack-previous-edition-poster.jpg",
+    // The film has black bars above and below. This shape crops them out.
+    aspectRatio: "1920 / 972",
+    sources: [
+      {
+        src: "/videos/tunihack-previous-edition.mp4",
+        type: 'video/mp4; codecs="vp09.00.40.08, mp4a.40.5"',
+      },
+      {
+        src: "/videos/tunihack-previous-edition-h264.mp4",
+        type: "video/mp4",
+      },
+    ],
+  },
+];
 
 /* ======================================================== */
 /* TUNIHACK PHOTOS                                          */
@@ -501,7 +513,7 @@ const ExperienceNavItem = ({
         ${
           active
             ? "text-[#122150] dark:text-white"
-            : "text-[#122150]/50 hover:text-[#122150] dark:text-white/45 dark:hover:text-white"
+            : "text-[#122150]/70 hover:text-[#122150] dark:text-white/65 dark:hover:text-white"
         }
       `}
     >
@@ -522,19 +534,19 @@ const ExperienceNavItem = ({
 
           border
 
-          text-[9px]
+          text-[12px]
           font-semibold
 
           transition-all
           duration-300
 
           sm:size-11
-          sm:text-[10px]
+          sm:text-[12px]
 
           ${
             active
               ? "border-[#2A7999] bg-[#2A7999] text-white shadow-[0_0_0_6px_rgba(42,121,153,0.08)]"
-              : "border-[#2A7999]/15 bg-[#F8FBFC] text-[#2A7999] dark:bg-[#080D1A]"
+              : "border-[#2A7999]/15 bg-[#F8FBFC] text-brand dark:bg-[#080D1A]"
           }
         `}
       >
@@ -549,16 +561,16 @@ const ExperienceNavItem = ({
       >
         <p
           className="
-            text-[9px]
+            text-[12px]
             font-semibold
 
             uppercase
 
             tracking-[0.18em]
 
-            text-[#2A7999]
+            text-brand
 
-            sm:text-[10px]
+            sm:text-[12px]
           "
         >
           {item.label}
@@ -589,8 +601,8 @@ const ExperienceNavItem = ({
 
           ${
             active
-              ? "translate-x-0 text-[#2A7999]"
-              : "-translate-x-1 text-[#122150]/15 group-hover:translate-x-0 group-hover:text-[#2A7999] dark:text-white/15"
+              ? "translate-x-0 text-brand"
+              : "-translate-x-1 text-[#122150]/15 group-hover:translate-x-0 group-hover:text-brand dark:text-white/15"
           }
         `}
       >
@@ -672,13 +684,13 @@ const MobileExperienceSelector = ({
               >
                 <span
                   className={`
-                    text-[9px]
+                    text-[12px]
                     font-semibold
 
                     ${
                       active
-                        ? "text-white/70"
-                        : "text-[#2A7999]"
+                        ? "text-white"
+                        : "text-brand"
                     }
                   `}
                 >
@@ -687,7 +699,7 @@ const MobileExperienceSelector = ({
 
                 <span
                   className="
-                    text-[10px]
+                    text-[12px]
                     font-semibold
 
                     uppercase
@@ -763,7 +775,7 @@ const ExperienceVisual = ({
 
           tracking-[-0.08em]
 
-          text-[#2A7999]/[0.045]
+          text-brand/[0.045]
 
           sm:right-7
           sm:top-6
@@ -805,13 +817,13 @@ const ExperienceVisual = ({
 
               bg-[#2A7999]
 
-              text-[8px]
+              text-[12px]
               font-semibold
 
               text-white
 
               sm:size-9
-              sm:text-[9px]
+              sm:text-[12px]
             "
           >
             {item.number}
@@ -819,16 +831,16 @@ const ExperienceVisual = ({
 
           <span
             className="
-              text-[8px]
+              text-[12px]
               font-semibold
 
               uppercase
 
               tracking-[0.18em]
 
-              text-[#2A7999]
+              text-brand
 
-              sm:text-[10px]
+              sm:text-[12px]
             "
           >
             Active track
@@ -840,16 +852,16 @@ const ExperienceVisual = ({
         <div className="mt-5">
           <p
             className="
-              text-[8px]
+              text-[12px]
               font-semibold
 
               uppercase
 
               tracking-[0.18em]
 
-              text-[#2A7999]
+              text-brand
 
-              sm:text-[10px]
+              sm:text-[12px]
             "
           >
             {item.label}
@@ -885,9 +897,9 @@ const ExperienceVisual = ({
               text-[13px]
               leading-6
 
-              text-[#122150]/56
+              text-[#122150]/70
 
-              dark:text-white/52
+              dark:text-white/65
 
               sm:text-[15px]
               sm:leading-7
@@ -902,16 +914,16 @@ const ExperienceVisual = ({
         <div className="mt-7">
           <p
             className="
-              text-[8px]
+              text-[12px]
               font-semibold
 
               uppercase
 
               tracking-[0.17em]
 
-              text-[#122150]/30
+              text-[#122150]/70
 
-              dark:text-white/30
+              dark:text-white/65
             "
           >
             How it moves
@@ -968,13 +980,13 @@ const ExperienceVisual = ({
                       border
                       border-[#2A7999]/20
 
-                      text-[7px]
+                      text-[12px]
                       font-semibold
 
-                      text-[#2A7999]
+                      text-brand
 
                       sm:size-7
-                      sm:text-[8px]
+                      sm:text-[12px]
                     "
                   >
                     0{index + 1}
@@ -984,7 +996,7 @@ const ExperienceVisual = ({
                     className="
                       mt-2
 
-                      text-[10px]
+                      text-[12px]
                       font-semibold
 
                       leading-[1.25]
@@ -1023,16 +1035,16 @@ const ExperienceVisual = ({
 
             <span
               className="
-                text-[7px]
+                text-[12px]
                 font-semibold
 
                 uppercase
 
                 tracking-[0.15em]
 
-                text-[#2A7999]
+                text-brand
 
-                sm:text-[9px]
+                sm:text-[12px]
               "
             >
               {item.footer}
@@ -1100,16 +1112,16 @@ const ProgrammeColumn = ({
         <div>
           <p
             className="
-              text-[8px]
+              text-[12px]
               font-semibold
 
               uppercase
 
               tracking-[0.2em]
 
-              text-[#2A7999]
+              text-brand
 
-              sm:text-[9px]
+              sm:text-[12px]
             "
           >
             Day {number}
@@ -1140,7 +1152,7 @@ const ProgrammeColumn = ({
 
             tracking-[-0.08em]
 
-            text-[#2A7999]/10
+            text-brand/10
 
             sm:text-[3.5rem]
           "
@@ -1179,10 +1191,10 @@ const ProgrammeColumn = ({
                 className="
                   pt-0.5
 
-                  text-[9px]
+                  text-[12px]
                   font-semibold
 
-                  text-[#2A7999]
+                  text-brand
 
                   sm:text-xs
                 "
@@ -1210,12 +1222,12 @@ const ProgrammeColumn = ({
 
                     max-w-md
 
-                    text-[11px]
+                    text-[12px]
                     leading-5
 
-                    text-[#122150]/48
+                    text-[#122150]/70
 
-                    dark:text-white/43
+                    dark:text-white/65
 
                     sm:text-[13px]
                     sm:leading-6
@@ -1236,13 +1248,7 @@ const ProgrammeColumn = ({
 /* VIDEO CARD                                               */
 /* ======================================================== */
 
-const TuniHackVideo = ({
-  eyebrow,
-  title,
-  description,
-  src,
-  placeholder = false,
-}) => {
+const TuniHackVideo = ({ video }) => {
   return (
     <article
       className="
@@ -1319,18 +1325,18 @@ const TuniHackVideo = ({
 
             <span
               className="
-                text-[8px]
+                text-[12px]
                 font-semibold
 
                 uppercase
 
                 tracking-[0.16em]
 
-                text-[#122150]/30
+                text-[#122150]/70
 
-                dark:text-white/30
+                dark:text-white/65
 
-                sm:text-[9px]
+                sm:text-[12px]
               "
             >
               tunihack / video
@@ -1340,126 +1346,21 @@ const TuniHackVideo = ({
           {/* PLAYER */}
 
           <div
-            className="
-              relative
-
-              mt-3
-
-              aspect-video
-
-              overflow-hidden
-
-              rounded-[1.1rem]
-
-              bg-[#080D1A]
-
-              sm:mt-4
-              sm:rounded-[1.4rem]
-            "
+            style={{ aspectRatio: video.aspectRatio }}
+            className="relative mt-3 overflow-hidden rounded-[1.1rem] bg-[#080D1A] sm:mt-4 sm:rounded-[1.4rem]"
           >
-            {!placeholder && src ? (
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster="/videos/tunihack-previous-edition-poster.jpg"
-                className="
-                  h-full
-                  w-full
-
-                  bg-[#080D1A]
-
-                  object-cover
-                "
-              >
-                <source
-                  src={src}
-                  type="video/mp4"
-                />
-
-                Your browser does not
-                support video playback.
-              </video>
-            ) : (
-              <div
-                className="
-                  flex
-                  h-full
-                  w-full
-
-                  flex-col
-
-                  items-center
-                  justify-center
-
-                  gap-3
-
-                  bg-[#122150]/[0.04]
-
-                  px-6
-
-                  text-center
-
-                  dark:bg-white/[0.025]
-                "
-              >
-                <span
-                  className="
-                    flex
-
-                    size-11
-
-                    items-center
-                    justify-center
-
-                    rounded-full
-
-                    border
-                    border-[#2A7999]/20
-
-                    bg-[#2A7999]/10
-
-                    text-sm
-
-                    text-[#2A7999]
-
-                    sm:size-12
-                    sm:text-lg
-                  "
-                >
-                  ▶
-                </span>
-
-                <div>
-                  <p
-                    className="
-                      text-sm
-                      font-semibold
-
-                      sm:text-base
-                    "
-                  >
-                    Video coming soon
-                  </p>
-
-                  <p
-                    className="
-                      mt-1
-
-                      text-[10px]
-
-                      text-[#122150]/40
-
-                      dark:text-white/35
-
-                      sm:text-xs
-                    "
-                  >
-                    2024 / 2025 edition
-                  </p>
-                </div>
-              </div>
-            )}
+            <video
+              controls
+              playsInline
+              preload="none"
+              poster={video.poster}
+              className="size-full bg-[#080D1A] object-cover"
+            >
+              {video.sources.map((source) => (
+                <source key={source.src} {...source} />
+              ))}
+              Your browser does not support video playback.
+            </video>
           </div>
         </div>
       </Backlight>
@@ -1475,23 +1376,6 @@ const TuniHackVideo = ({
           sm:pt-6
         "
       >
-        <p
-          className="
-            text-[8px]
-            font-semibold
-
-            uppercase
-
-            tracking-[0.18em]
-
-            text-[#2A7999]
-
-            sm:text-[10px]
-          "
-        >
-          {eyebrow}
-        </p>
-
         <h3
           className="
             mt-2
@@ -1504,7 +1388,7 @@ const TuniHackVideo = ({
             sm:text-2xl
           "
         >
-          {title}
+          {video.title}
         </h3>
 
         <p
@@ -1513,19 +1397,19 @@ const TuniHackVideo = ({
 
             max-w-xl
 
-            text-[11px]
-            leading-5
+            text-sm
+            leading-6
 
-            text-[#122150]/48
+            text-[#122150]/70
 
-            dark:text-white/43
+            dark:text-white/65
 
             sm:mt-3
-            sm:text-sm
+            sm:text-base
             sm:leading-7
           "
         >
-          {description}
+          {video.description}
         </p>
       </div>
     </article>
@@ -1824,7 +1708,7 @@ const TuniHackPage = () => {
                 px-3.5
                 py-2
 
-                text-[11px]
+                text-[12px]
                 font-semibold
 
                 text-[#122150]
@@ -1835,7 +1719,7 @@ const TuniHackPage = () => {
                 duration-300
 
                 hover:border-[#2A7999]/30
-                hover:text-[#2A7999]
+                hover:text-brand
 
                 dark:border-white/10
                 dark:bg-white/[0.04]
@@ -1893,14 +1777,14 @@ const TuniHackPage = () => {
                       px-3
                       py-1.5
 
-                      text-[9px]
+                      text-[12px]
                       font-semibold
 
                       uppercase
 
                       tracking-[0.18em]
 
-                      text-[#2A7999]
+                      text-brand
 
                       sm:px-4
                       sm:py-2
@@ -1912,16 +1796,16 @@ const TuniHackPage = () => {
 
                   <span
                     className="
-                      text-[9px]
+                      text-[12px]
                       font-semibold
 
                       uppercase
 
                       tracking-[0.16em]
 
-                      text-[#122150]/35
+                      text-[#122150]/70
 
-                      dark:text-white/35
+                      dark:text-white/65
 
                       sm:text-xs
                     "
@@ -1956,7 +1840,7 @@ const TuniHackPage = () => {
                     className="
                       block
 
-                      text-[#2A7999]
+                      text-brand
                     "
                   >
                     comes next.
@@ -1972,9 +1856,9 @@ const TuniHackPage = () => {
                     text-[13px]
                     leading-7
 
-                    text-[#122150]/60
+                    text-[#122150]/70
 
-                    dark:text-white/55
+                    dark:text-white/65
 
                     sm:text-lg
                     sm:leading-8
@@ -2016,18 +1900,18 @@ const TuniHackPage = () => {
 
                   <span
                     className="
-                      text-[8px]
+                      text-[12px]
                       font-semibold
 
                       uppercase
 
                       tracking-[0.16em]
 
-                      text-[#122150]/40
+                      text-[#122150]/70
 
-                      dark:text-white/40
+                      dark:text-white/65
 
-                      sm:text-[10px]
+                      sm:text-[12px]
                       sm:tracking-[0.18em]
                     "
                   >
@@ -2089,24 +1973,7 @@ const TuniHackPage = () => {
                 lg:self-start
               "
             >
-              <p
-                className="
-                  text-[9px]
-                  font-semibold
-
-                  uppercase
-
-                  tracking-[0.2em]
-
-                  text-[#2A7999]
-
-                  sm:text-xs
-                "
-              >
-                What is TuniHack?
-              </p>
-
-              <h2
+<h2
                 className="
                   mt-3
 
@@ -2131,7 +1998,7 @@ const TuniHackPage = () => {
                   className="
                     block
 
-                    text-[#2A7999]
+                    text-brand
                   "
                 >
                   into something real.
@@ -2162,16 +2029,16 @@ const TuniHackPage = () => {
 
                 <span
                   className="
-                    text-[9px]
+                    text-[12px]
                     font-semibold
 
                     uppercase
 
                     tracking-[0.18em]
 
-                    text-[#122150]/35
+                    text-[#122150]/70
 
-                    dark:text-white/35
+                    dark:text-white/65
                   "
                 >
                   TuniHack
@@ -2189,9 +2056,9 @@ const TuniHackPage = () => {
                   text-[14px]
                   leading-7
 
-                  text-[#122150]/62
+                  text-[#122150]/70
 
-                  dark:text-white/58
+                  dark:text-white/65
 
                   sm:text-xl
                   sm:leading-9
@@ -2217,9 +2084,9 @@ const TuniHackPage = () => {
                   text-[13px]
                   leading-7
 
-                  text-[#122150]/50
+                  text-[#122150]/70
 
-                  dark:text-white/46
+                  dark:text-white/65
 
                   sm:mt-7
                   sm:text-base
@@ -2299,17 +2166,17 @@ const TuniHackPage = () => {
                         className="
                           px-2
 
-                          text-[7px]
+                          text-[12px]
                           font-semibold
 
                           uppercase
 
                           tracking-[0.13em]
 
-                          text-[#2A7999]
+                          text-brand
 
                           sm:px-0
-                          sm:text-[9px]
+                          sm:text-[12px]
                           sm:tracking-[0.18em]
                         "
                       >
@@ -2322,7 +2189,7 @@ const TuniHackPage = () => {
 
                           px-2
 
-                          text-[11px]
+                          text-[12px]
                           font-semibold
 
                           leading-[1.35]
@@ -2394,24 +2261,7 @@ const TuniHackPage = () => {
             {/* HEADING */}
 
             <div>
-              <p
-                className="
-                  text-[9px]
-                  font-semibold
-
-                  uppercase
-
-                  tracking-[0.2em]
-
-                  text-[#2A7999]
-
-                  sm:text-xs
-                "
-              >
-                Inside the weekend
-              </p>
-
-              <h2
+<h2
                 className="
                   mt-3
 
@@ -2431,7 +2281,7 @@ const TuniHackPage = () => {
 
                 <span
                   className="
-                    text-[#2A7999]
+                    text-brand
                   "
                 >
                   {" "}
@@ -2588,24 +2438,7 @@ const TuniHackPage = () => {
               "
             >
               <div>
-                <p
-                  className="
-                    text-[9px]
-                    font-semibold
-
-                    uppercase
-
-                    tracking-[0.2em]
-
-                    text-[#2A7999]
-
-                    sm:text-xs
-                  "
-                >
-                  The weekend
-                </p>
-
-                <h2
+<h2
                   className="
                     mt-3
 
@@ -2623,7 +2456,7 @@ const TuniHackPage = () => {
 
                   <span
                     className="
-                      text-[#2A7999]
+                      text-brand
                     "
                   >
                     {" "}
@@ -2639,9 +2472,9 @@ const TuniHackPage = () => {
                   text-[12px]
                   leading-6
 
-                  text-[#122150]/48
+                  text-[#122150]/70
 
-                  dark:text-white/43
+                  dark:text-white/65
 
                   sm:text-base
                   sm:leading-8
@@ -2749,24 +2582,7 @@ const TuniHackPage = () => {
               "
             >
               <div>
-                <p
-                  className="
-                    text-[9px]
-                    font-semibold
-
-                    uppercase
-
-                    tracking-[0.2em]
-
-                    text-[#2A7999]
-
-                    sm:text-xs
-                  "
-                >
-                  TuniHack on film
-                </p>
-
-                <h2
+<h2
                   className="
                     mt-3
 
@@ -2786,7 +2602,7 @@ const TuniHackPage = () => {
 
                   <span
                     className="
-                      text-[#2A7999]
+                      text-brand
                     "
                   >
                     {" "}
@@ -2802,9 +2618,9 @@ const TuniHackPage = () => {
                   text-[12px]
                   leading-6
 
-                  text-[#122150]/48
+                  text-[#122150]/70
 
-                  dark:text-white/43
+                  dark:text-white/65
 
                   sm:text-base
                   sm:leading-8
@@ -2819,41 +2635,18 @@ const TuniHackPage = () => {
               </p>
             </div>
 
-            {/* TWO VIDEOS */}
+            {/* VIDEOS */}
 
             <div
-              className="
-                mt-8
-
-                grid
-
-                gap-9
-
-                sm:mt-14
-
-                lg:grid-cols-2
-                lg:gap-6
-
-                xl:gap-8
-              "
+              className={`mt-8 grid gap-9 sm:mt-14 lg:gap-8 ${
+                editionVideos.length > 1
+                  ? "lg:grid-cols-2"
+                  : "mx-auto max-w-5xl"
+              }`}
             >
-              <TuniHackVideo
-                eyebrow="Previous edition"
-                title="Experience TuniHack"
-                description="Relive the energy, collaboration and atmosphere of a previous TuniHack edition."
-                src={LAST_EDITION_VIDEO}
-              />
-
-              <TuniHackVideo
-                eyebrow="2024 / 2025 edition"
-                title="TuniHack 2024 / 2025"
-                src={
-                  EDITION_2024_2025_VIDEO
-                }
-                placeholder={
-                  !EDITION_2024_2025_VIDEO
-                }
-              />
+              {editionVideos.map((video) => (
+                <TuniHackVideo key={video.title} video={video} />
+              ))}
             </div>
           </div>
         </section>
@@ -2905,14 +2698,14 @@ const TuniHackPage = () => {
           >
             <p
               className="
-                text-[8px]
+                text-[12px]
                 font-semibold
 
                 uppercase
 
                 tracking-[0.2em]
 
-                text-[#2A7999]
+                text-brand
 
                 sm:text-xs
               "
@@ -2944,12 +2737,12 @@ const TuniHackPage = () => {
 
                 max-w-xl
 
-                text-[11px]
+                text-[12px]
                 leading-6
 
-                text-[#122150]/45
+                text-[#122150]/70
 
-                dark:text-white/40
+                dark:text-white/65
 
                 sm:text-sm
                 sm:leading-7

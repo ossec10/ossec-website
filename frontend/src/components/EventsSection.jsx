@@ -4,22 +4,12 @@ import {
   useState,
 } from "react";
 
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { Pointer } from "@/components/ui/pointer";
-
-import excitedMascot from "../assets/excited_mascot.png";
-import events from "../data/events";
-
-/* ======================================================== */
-/* EVENTS                                                   */
-/* ======================================================== */
-
-const sortedEvents = [...events].sort(
-  (a, b) =>
-    new Date(a.rawDate) -
-    new Date(b.rawDate),
-);
+import { getEventStatus, groupEvents } from "../data/events";
+import EventActions from "./EventActions";
+import EventLogoImage from "./EventLogoImage";
 
 /* ======================================================== */
 /* HELPERS                                                  */
@@ -51,55 +41,64 @@ const isTuniHackEvent = (event) => {
 };
 
 /* ======================================================== */
-/* UPCOMING EVENTS                                          */
+/* EVENT LABELS                                             */
 /* ======================================================== */
 
-const isUpcomingEvent = (event) => {
-  const slug =
-    getEventSlug(event)?.toLowerCase();
+// Events without their own page are shown as plain cards.
+const hasNoPage = (event) => !event.link;
 
-  const title =
-    event.title?.toLowerCase();
-
-  return (
-    slug?.includes("capture-the-cup") ||
-    slug?.includes("fork-and-flag") ||
-    title?.includes("capture the cup") ||
-    title?.includes("fork and flag")
-  );
+const statusLabels = {
+  upcoming: "Upcoming",
+  ongoing: "Happening now",
+  past: "Past event",
 };
 
-const getEventActionLabel = (event) => {
-  return isUpcomingEvent(event)
-    ? "Upcoming"
-    : "Discover the event";
+// The bottom row of every event card.
+const EventFooter = ({ event, className = "" }) => {
+  const status = getEventStatus(event);
+
+  if (!hasNoPage(event)) {
+    return (
+      <div className={`flex min-h-11 items-center gap-4 ${className}`}>
+        <span className="text-sm font-semibold text-[#122150] dark:text-white">
+          Discover the event
+        </span>
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#122150] text-white transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#2A7999] dark:bg-[#2A7999]">
+          <ArrowUpRight size={19} aria-hidden="true" />
+        </span>
+      </div>
+    );
+  }
+
+  if (status === "upcoming") {
+    return <EventActions event={event} className={className} />;
+  }
+
+  return (
+    <p
+      className={`flex min-h-11 items-center text-sm font-medium text-[#122150]/70 dark:text-white/65 ${className}`}
+    >
+      {statusLabels[status]}
+    </p>
+  );
 };
 
 /* ======================================================== */
 /* CARD WRAPPER                                             */
 /* ======================================================== */
 
-/*
- * Upcoming events:
- * - render as a normal div
- * - no URL
- * - no navigation
- *
- * Existing events:
- * - render as React Router Link
- */
+// Events with a page are one big link. The others are plain cards.
 const EventCardShell = ({
   event,
   className,
   style,
   children,
 }) => {
-  if (isUpcomingEvent(event)) {
+  if (hasNoPage(event)) {
     return (
       <div
-        className={className}
+        className={`penguin-cursor ${className}`}
         style={style}
-        aria-disabled="true"
       >
         {children}
       </div>
@@ -109,7 +108,7 @@ const EventCardShell = ({
   return (
     <Link
       to={`/${getEventSlug(event)}`}
-      className={className}
+      className={`penguin-cursor ${className}`}
       style={style}
     >
       {children}
@@ -321,92 +320,15 @@ const useTimelineProgress = () => {
 /* LOGO                                                     */
 /* ======================================================== */
 
-const EventLogo = ({
-  event,
-  large = false,
-}) => {
-  if (event.logo) {
-    return (
-      <img
-        src={event.logo}
-        alt={`${event.title} logo`}
-        draggable="false"
-        className={`
-          select-none
-          object-contain
-
-          ${
-            large
-              ? "max-h-[150px] max-w-[220px]"
-              : "h-9 w-9 sm:h-11 sm:w-11"
-          }
-        `}
-      />
-    );
-  }
-
-  return (
-    <div
-      className={`
-        flex
-        flex-col
-
-        items-center
-        justify-center
-
-        text-center
-
-        ${
-          large
-            ? "gap-2"
-            : ""
-        }
-      `}
-    >
-      <span
-        className={`
-          font-semibold
-
-          uppercase
-
-          tracking-[0.18em]
-
-          text-[#122150]/45
-
-          dark:text-white/45
-
-          ${
-            large
-              ? "text-[11px]"
-              : "text-[8px]"
-          }
-        `}
-      >
-        Logo
-      </span>
-
-      <span
-        className={`
-          uppercase
-
-          tracking-[0.12em]
-
-          text-[#122150]/25
-
-          dark:text-white/25
-
-          ${
-            large
-              ? "text-[9px]"
-              : "mt-1 text-[7px]"
-          }
-        `}
-      >
-        Placeholder
-      </span>
-    </div>
-  );
-};
+// A logo that is taller than wide needs more height to look as big as the rest.
+const EventLogo = ({ event }) => (
+  <EventLogoImage
+    event={event}
+    className={`w-auto max-w-[220px] shrink-0 select-none self-start object-contain object-left ${
+      event.tallLogo ? "h-32 lg:h-40" : "h-20 lg:h-28"
+    }`}
+  />
+);
 
 /* ======================================================== */
 /* TAGS                                                     */
@@ -444,21 +366,21 @@ const EventTags = ({
             px-2.5
             py-1.5
 
-            text-[8px]
+            text-[12px]
             font-semibold
 
             uppercase
 
             tracking-[0.11em]
 
-            text-[#122150]/60
+            text-[#122150]/70
 
             dark:border-white/10
             dark:bg-white/[0.05]
-            dark:text-white/55
+            dark:text-white/65
 
             sm:px-3
-            sm:text-[9px]
+            sm:text-[12px]
           "
         >
           {tag}
@@ -483,8 +405,8 @@ const MobileEventCard = ({
   const featured =
     isTuniHackEvent(event);
 
-  const upcoming =
-    isUpcomingEvent(event);
+  const noPage =
+    hasNoPage(event);
 
   const opacity =
     0.55 +
@@ -541,14 +463,14 @@ const MobileEventCard = ({
         className="
           mb-3
 
-          text-[10px]
+          text-[12px]
           font-semibold
 
           uppercase
 
           tracking-[0.18em]
 
-          text-[#2A7999]
+          text-brand
         "
       >
         {event.date}
@@ -591,7 +513,7 @@ const MobileEventCard = ({
           dark:bg-white/[0.04]
 
           ${
-            upcoming
+            noPage
               ? "cursor-default"
               : "active:scale-[0.985]"
           }
@@ -670,31 +592,7 @@ const MobileEventCard = ({
         >
           {/* Logo */}
 
-          <div
-            className="
-              flex
-              size-14
-
-              items-center
-              justify-center
-
-              rounded-[1rem]
-
-              border
-              border-[#122150]/10
-
-              bg-white/65
-
-              shadow-[0_8px_22px_rgba(18,33,80,0.06)]
-
-              dark:border-white/10
-              dark:bg-white/[0.05]
-            "
-          >
-            <EventLogo
-              event={event}
-            />
-          </div>
+          <EventLogo event={event} />
 
           {/* Content */}
 
@@ -723,9 +621,9 @@ const MobileEventCard = ({
                 text-[13px]
                 leading-6
 
-                text-[#122150]/55
+                text-[#122150]/70
 
-                dark:text-white/50
+                dark:text-white/65
               "
             >
               {
@@ -747,94 +645,8 @@ const MobileEventCard = ({
               mobile
             />
 
-            <div
-              className="
-                mt-5
-
-                flex
-
-                items-end
-                justify-between
-
-                gap-3
-
-                border-t
-                border-[#122150]/8
-
-                pt-4
-
-                dark:border-white/10
-              "
-            >
-              <span
-                className={`
-                  pb-1
-
-                  text-[12px]
-                  font-semibold
-
-                  ${
-                    upcoming
-                      ? "text-[#2A7999]"
-                      : "text-[#122150] dark:text-white"
-                  }
-                `}
-              >
-                {getEventActionLabel(event)}
-              </span>
-
-              {/* Nothing clickable for upcoming events */}
-
-              {!upcoming && (
-                <div
-                  className="
-                    flex
-                    shrink-0
-
-                    items-end
-                    gap-2
-                  "
-                >
-                  <img
-                    src={excitedMascot}
-                    alt=""
-                    aria-hidden="true"
-                    draggable="false"
-                    className="
-                      pointer-events-none
-
-                      h-12
-                      w-12
-
-                      select-none
-                      object-contain
-
-                      drop-shadow-[0_8px_10px_rgba(18,33,80,0.22)]
-                    "
-                  />
-
-                  <span
-                    className="
-                      flex
-                      size-10
-
-                      items-center
-                      justify-center
-
-                      rounded-full
-
-                      bg-[#122150]
-
-                      text-lg
-                      text-white
-
-                      dark:bg-[#2A7999]
-                    "
-                  >
-                    ↗
-                  </span>
-                </div>
-              )}
+            <div className="mt-5 border-t border-[#122150]/8 pt-4 dark:border-white/10">
+              <EventFooter event={event} className="justify-between" />
             </div>
           </div>
         </div>
@@ -852,6 +664,8 @@ const MobileEventsTimeline = () => {
     timelineRef,
     timelineProgress,
   ] = useTimelineProgress();
+
+  const { coming, past } = groupEvents();
 
   return (
     <div
@@ -905,14 +719,19 @@ const MobileEventsTimeline = () => {
       />
 
       <div className="space-y-8">
-        {sortedEvents.map(
-          (event) => (
-            <MobileEventCard
-              key={event.id}
-              event={event}
-            />
-          ),
+        {coming.map((event) => (
+          <MobileEventCard key={event.id} event={event} />
+        ))}
+
+        {past.length > 0 && (
+          <h3 className="pl-9 pt-3 text-2xl font-semibold tracking-[-0.035em]">
+            Past events
+          </h3>
         )}
+
+        {past.map((event) => (
+          <MobileEventCard key={event.id} event={event} />
+        ))}
       </div>
     </div>
   );
@@ -930,8 +749,8 @@ const DesktopCompactEvent = ({
     progress,
   ] = useEventScrollProgress();
 
-  const upcoming =
-    isUpcomingEvent(event);
+  const noPage =
+    hasNoPage(event);
 
   const opacity =
     0.45 +
@@ -1002,7 +821,7 @@ const DesktopCompactEvent = ({
           dark:bg-white/[0.04]
 
           ${
-            upcoming
+            noPage
               ? "cursor-default"
               : `
                 hover:border-[#2A7999]/35
@@ -1040,7 +859,7 @@ const DesktopCompactEvent = ({
             duration-700
 
             ${
-              upcoming
+              noPage
                 ? ""
                 : "group-hover:scale-125"
             }
@@ -1097,31 +916,7 @@ const DesktopCompactEvent = ({
               gap-5
             "
           >
-            <div
-              className="
-                flex
-                size-20
-
-                items-center
-                justify-center
-
-                rounded-2xl
-
-                border
-                border-[#122150]/10
-
-                bg-white/65
-
-                shadow-[0_10px_25px_rgba(18,33,80,0.07)]
-
-                dark:border-white/10
-                dark:bg-white/[0.05]
-              "
-            >
-              <EventLogo
-                event={event}
-              />
-            </div>
+            <EventLogo event={event} />
 
             <span
               className="
@@ -1137,14 +932,14 @@ const DesktopCompactEvent = ({
                 px-3.5
                 py-1.5
 
-                text-[10px]
+                text-[12px]
                 font-semibold
 
                 uppercase
 
                 tracking-[0.16em]
 
-                text-[#2A7999]
+                text-brand
               "
             >
               {event.date}
@@ -1178,9 +973,9 @@ const DesktopCompactEvent = ({
                 text-[15px]
                 leading-7
 
-                text-[#122150]/55
+                text-[#122150]/70
 
-                dark:text-white/50
+                dark:text-white/65
               "
             >
               {
@@ -1201,144 +996,12 @@ const DesktopCompactEvent = ({
               event={event}
             />
 
-            <div
-              className="
-                mt-6
-
-                flex
-
-                items-end
-                justify-between
-
-                gap-4
-
-                border-t
-                border-[#122150]/8
-
-                pt-5
-
-                dark:border-white/10
-              "
-            >
-              <span
-                className={`
-                  text-sm
-                  font-semibold
-
-                  ${
-                    upcoming
-                      ? "text-[#2A7999]"
-                      : "text-[#122150] dark:text-white"
-                  }
-                `}
-              >
-                {getEventActionLabel(event)}
-              </span>
-
-              {!upcoming && (
-                <div
-                  className="
-                    flex
-                    items-end
-                    gap-2
-                  "
-                >
-                  <img
-                    src={excitedMascot}
-                    alt=""
-                    aria-hidden="true"
-                    draggable="false"
-                    className="
-                      pointer-events-none
-
-                      h-14
-                      w-14
-
-                      select-none
-                      object-contain
-
-                      drop-shadow-[0_8px_10px_rgba(18,33,80,0.22)]
-                    "
-                  />
-
-                  <span
-                    className="
-                      flex
-                      size-11
-
-                      items-center
-                      justify-center
-
-                      rounded-full
-
-                      bg-[#122150]
-
-                      text-lg
-                      text-white
-
-                      transition-all
-                      duration-300
-
-                      group-hover:translate-x-1
-                      group-hover:bg-[#2A7999]
-
-                      dark:bg-[#2A7999]
-                    "
-                  >
-                    ↗
-                  </span>
-                </div>
-              )}
+            <div className="mt-6 border-t border-[#122150]/8 pt-5 dark:border-white/10">
+              <EventFooter event={event} className="justify-between" />
             </div>
           </div>
         </div>
       </EventCardShell>
-
-      {/* Cursor mascot only for real pages */}
-
-      {!upcoming && (
-        <Pointer
-          className="
-            hidden
-            z-[100]
-
-            lg:block
-          "
-        >
-          <div
-            className="
-              pointer-events-none
-
-              relative
-              z-[100]
-
-              flex
-              size-28
-
-              items-center
-              justify-center
-            "
-          >
-            <img
-              src={excitedMascot}
-              alt=""
-              aria-hidden="true"
-              draggable="false"
-              className="
-                pointer-events-none
-
-                h-28
-                w-28
-
-                select-none
-                object-contain
-
-                drop-shadow-[0_14px_16px_rgba(18,33,80,0.38)]
-              "
-            />
-          </div>
-        </Pointer>
-      )}
     </div>
   );
 };
@@ -1359,8 +1022,8 @@ const DesktopFeatureEvent = ({
   const featured =
     isTuniHackEvent(event);
 
-  const upcoming =
-    isUpcomingEvent(event);
+  const noPage =
+    hasNoPage(event);
 
   const opacity =
     0.45 +
@@ -1428,7 +1091,7 @@ const DesktopFeatureEvent = ({
           dark:bg-white/[0.04]
 
           ${
-            upcoming
+            noPage
               ? "cursor-default"
               : `
                 hover:shadow-[0_32px_90px_rgba(42,121,153,0.14)]
@@ -1451,7 +1114,7 @@ const DesktopFeatureEvent = ({
                 border-[#122150]/10
 
                 ${
-                  upcoming
+                  noPage
                     ? ""
                     : "hover:border-[#2A7999]/30"
                 }
@@ -1484,7 +1147,7 @@ const DesktopFeatureEvent = ({
             duration-700
 
             ${
-              upcoming
+              noPage
                 ? ""
                 : "group-hover:scale-110"
             }
@@ -1587,27 +1250,26 @@ const DesktopFeatureEvent = ({
                   px-4
                   py-2
 
-                  text-[10px]
+                  text-[12px]
                   font-semibold
 
                   uppercase
 
                   tracking-[0.17em]
 
-                  text-[#2A7999]
+                  text-brand
                 "
               >
                 {event.date}
               </span>
 
-              <span
-                className="
-                  h-px
-                  w-10
-
-                  bg-[#2A7999]/35
-                "
-              />
+              {getEventStatus(event) === "past" ? (
+                <span className="h-px w-10 bg-[#2A7999]/35" />
+              ) : (
+                <span className="text-sm font-semibold text-[#122150] dark:text-white">
+                  {statusLabels[getEventStatus(event)]}
+                </span>
+              )}
             </div>
 
             <h3
@@ -1642,9 +1304,9 @@ const DesktopFeatureEvent = ({
                 text-base
                 leading-8
 
-                text-[#122150]/55
+                text-[#122150]/70
 
-                dark:text-white/50
+                dark:text-white/65
 
                 xl:text-lg
               "
@@ -1660,60 +1322,7 @@ const DesktopFeatureEvent = ({
               />
             </div>
 
-            <div
-              className="
-                mt-10
-
-                flex
-                items-center
-
-                gap-4
-              "
-            >
-              <span
-                className={`
-                  text-sm
-                  font-semibold
-
-                  ${
-                    upcoming
-                      ? "text-[#2A7999]"
-                      : "text-[#122150] dark:text-white"
-                  }
-                `}
-              >
-                {getEventActionLabel(event)}
-              </span>
-
-              {!upcoming && (
-                <span
-                  className="
-                    flex
-                    size-11
-
-                    items-center
-                    justify-center
-
-                    rounded-full
-
-                    bg-[#122150]
-
-                    text-lg
-                    text-white
-
-                    transition-all
-                    duration-300
-
-                    group-hover:translate-x-1
-                    group-hover:bg-[#2A7999]
-
-                    dark:bg-[#2A7999]
-                  "
-                >
-                  ↗
-                </span>
-              )}
-            </div>
+            <EventFooter event={event} className="mt-10" />
           </div>
 
           {/* Visual */}
@@ -1731,14 +1340,10 @@ const DesktopFeatureEvent = ({
             }}
           >
             <div
-              className="
+              className={`
                 relative
 
-                flex
-                min-h-[330px]
-
-                items-center
-                justify-center
+                aspect-video
 
                 overflow-hidden
 
@@ -1753,165 +1358,74 @@ const DesktopFeatureEvent = ({
 
                 dark:border-white/10
                 dark:bg-[#080D1A]/45
-              "
+              `}
             >
-              <div
-                className="
-                  pointer-events-none
-
-                  absolute
-                  inset-0
-
-                  opacity-[0.035]
-
-                  [background-image:linear-gradient(#122150_1px,transparent_1px),linear-gradient(90deg,#122150_1px,transparent_1px)]
-
-                  [background-size:30px_30px]
-
-                  dark:opacity-[0.05]
-
-                  dark:[background-image:linear-gradient(#ffffff_1px,transparent_1px),linear-gradient(90deg,#ffffff_1px,transparent_1px)]
-                "
-              />
-
-              <div
-                className="
-                  pointer-events-none
-
-                  absolute
-
-                  left-1/2
-                  top-1/2
-
-                  size-[260px]
-
-                  -translate-x-1/2
-                  -translate-y-1/2
-
-                  rounded-full
-
-                  opacity-15
-
-                  blur-[75px]
-                "
-                style={{
-                  backgroundColor:
-                    event.accent ||
-                    "#2A7999",
-                }}
-              />
-
-              <div
-                className="
-                  relative
-                  z-10
-
-                  flex
-                  min-h-[250px]
-
-                  w-[78%]
-
-                  items-center
-                  justify-center
-
-                  rounded-[1.5rem]
-
-                  border
-                  border-[#2A7999]/15
-
-                  bg-white/40
-
-                  dark:bg-white/[0.025]
-                "
-              >
-                <EventLogo
-                  event={event}
-                  large
+              {event.poster ? (
+                <img
+                  src={event.poster}
+                  alt={`${event.title} poster`}
+                  loading="lazy"
+                  draggable="false"
+                  className="absolute inset-0 size-full select-none object-cover"
                 />
-              </div>
+              ) : (
+                <>
+                  <div
+                    className="
+                      pointer-events-none
 
-              <img
-                src={excitedMascot}
-                alt=""
-                aria-hidden="true"
-                draggable="false"
-                className={`
-                  pointer-events-none
+                      absolute
+                      inset-0
 
-                  absolute
+                      opacity-[0.035]
 
-                  bottom-3
-                  right-4
-                  z-20
+                      [background-image:linear-gradient(#122150_1px,transparent_1px),linear-gradient(90deg,#122150_1px,transparent_1px)]
 
-                  h-20
-                  w-20
+                      [background-size:30px_30px]
 
-                  select-none
-                  object-contain
+                      dark:opacity-[0.05]
 
-                  drop-shadow-[0_12px_16px_rgba(18,33,80,0.28)]
+                      dark:[background-image:linear-gradient(#ffffff_1px,transparent_1px),linear-gradient(90deg,#ffffff_1px,transparent_1px)]
+                    "
+                  />
 
-                  transition-transform
-                  duration-500
+                  <div
+                    className="
+                      pointer-events-none
 
-                  ${
-                    upcoming
-                      ? ""
-                      : "group-hover:-translate-y-1"
-                  }
-                `}
-              />
+                      absolute
+
+                      left-1/2
+                      top-1/2
+
+                      size-[260px]
+
+                      -translate-x-1/2
+                      -translate-y-1/2
+
+                      rounded-full
+
+                      opacity-15
+
+                      blur-[75px]
+                    "
+                    style={{
+                      backgroundColor:
+                        event.accent ||
+                        "#2A7999",
+                    }}
+                  />
+
+                  <EventLogoImage
+                    event={event}
+                    className="absolute inset-0 m-auto h-[86%] w-auto max-w-[72%] select-none object-contain"
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>
       </EventCardShell>
-
-      {/* Follow-cursor mascot removed for upcoming events */}
-
-      {!upcoming && (
-        <Pointer
-          className="
-            hidden
-            z-[100]
-
-            lg:block
-          "
-        >
-          <div
-            className="
-              pointer-events-none
-
-              relative
-              z-[100]
-
-              flex
-              size-28
-
-              items-center
-              justify-center
-            "
-          >
-            <img
-              src={excitedMascot}
-              alt=""
-              aria-hidden="true"
-              draggable="false"
-              className="
-                pointer-events-none
-
-                h-28
-                w-28
-
-                select-none
-                object-contain
-
-                drop-shadow-[0_14px_16px_rgba(18,33,80,0.38)]
-              "
-            />
-          </div>
-        </Pointer>
-      )}
     </div>
   );
 };
@@ -1921,65 +1435,47 @@ const DesktopFeatureEvent = ({
 /* ======================================================== */
 
 const DesktopEvents = () => {
-  const compactEvents =
-    sortedEvents.slice(0, 2);
+  const { coming, past } = groupEvents();
 
-  const featureEvents =
-    sortedEvents.slice(2);
+  // Past events with a poster stay large. The others share a row.
+  const large = past.filter((event) => event.poster);
+  const small = past.filter((event) => !event.poster);
 
   return (
-    <div
-      className="
-        mt-14
-
-        hidden
-
-        lg:block
-      "
-    >
-      {/* First two */}
-
-      <div
-        className="
-          grid
-
-          grid-cols-2
-
-          gap-5
-
-          xl:gap-6
-        "
-      >
-        {compactEvents.map(
-          (event) => (
-            <DesktopCompactEvent
-              key={event.id}
-              event={event}
-            />
-          ),
-        )}
+    <div className="mt-14 hidden lg:block">
+      <div className="space-y-6">
+        {coming.map((event, index) => (
+          <DesktopFeatureEvent
+            key={event.id}
+            event={event}
+            reverse={index % 2 === 1}
+          />
+        ))}
       </div>
 
-      {/* Feature cards */}
+      {past.length > 0 && (
+        <>
+          <h3 className="mb-7 mt-16 text-4xl font-semibold tracking-[-0.04em]">
+            Past events
+          </h3>
 
-      <div
-        className="
-          mt-6
-          space-y-6
-        "
-      >
-        {featureEvents.map(
-          (event, index) => (
-            <DesktopFeatureEvent
-              key={event.id}
-              event={event}
-              reverse={
-                index % 2 === 1
-              }
-            />
-          ),
-        )}
-      </div>
+          <div className="space-y-6">
+            {large.map((event, index) => (
+              <DesktopFeatureEvent
+                key={event.id}
+                event={event}
+                reverse={(coming.length + index) % 2 === 1}
+              />
+            ))}
+
+            <div className="grid grid-cols-2 gap-6">
+              {small.map((event) => (
+                <DesktopCompactEvent key={event.id} event={event} />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -1998,8 +1494,6 @@ const EventsSection = () => {
 
         overflow-x-clip
 
-        scroll-mt-24
-
         bg-transparent
 
         py-14
@@ -2008,7 +1502,6 @@ const EventsSection = () => {
 
         dark:text-white
 
-        sm:scroll-mt-28
         sm:py-20
 
         lg:py-24
@@ -2033,48 +1526,7 @@ const EventsSection = () => {
         {/* ================================================= */}
         {/* BADGE                                            */}
         {/* ================================================= */}
-
-        <div
-          className="
-            mb-7
-
-            flex
-            justify-center
-
-            sm:mb-10
-          "
-        >
-          <span
-            className="
-              inline-flex
-
-              rounded-full
-
-              border
-              border-[#2A7999]/20
-
-              bg-[#2A7999]/10
-
-              px-4
-              py-2
-
-              text-[10px]
-              font-semibold
-
-              uppercase
-
-              tracking-[0.2em]
-
-              text-[#2A7999]
-
-              sm:text-xs
-            "
-          >
-            Events
-          </span>
-        </div>
-
-        {/* ================================================= */}
+{/* ================================================= */}
         {/* INTRO                                            */}
         {/* ================================================= */}
 
@@ -2120,7 +1572,7 @@ const EventsSection = () => {
               <span
                 className="
                   block
-                  text-[#2A7999]
+                  text-brand
                 "
               >
                 and build through
@@ -2143,16 +1595,14 @@ const EventsSection = () => {
           >
             <p
               className="
-                text-left
+                text-center
 
-                text-[13px]
+                text-sm
                 leading-6
 
-                text-[#122150]/55
+                text-[#122150]/70
 
-                dark:text-white/50
-
-                sm:text-center
+                dark:text-white/65
                 sm:text-base
                 sm:leading-8
 

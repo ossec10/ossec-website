@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 
 import trafalgarEvents from "../assets/companions/trafalgar-events.png";
 import trafalgarJoin from "../assets/companions/trafalgar-join.png";
-import trafalgarMain from "../assets/companions/trafalgar-main.png";
-import trafalgarShare from "../assets/companions/trafalgar-share.png";
+import trafalgarMain from "../assets/companions/trafalgar-main.webp";
+import trafalgarShare from "../assets/companions/trafalgar-share.webp";
 import trafalgarStory from "../assets/companions/trafalgar-story.png";
 
 const companionBySection = {

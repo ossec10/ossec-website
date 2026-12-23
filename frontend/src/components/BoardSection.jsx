@@ -4,18 +4,18 @@ import {
   useState,
 } from "react";
 
-import asserPhoto from "../assets/staff/asser.jpg";
-import saharPhoto from "../assets/staff/sahar.jpg";
-import youssefPhoto from "../assets/staff/youssef.jpg";
-import israPhoto from "../assets/staff/isra.jpg";
-import khouloudPhoto from "../assets/staff/khouloud.jpg";
-import fediPhoto from "../assets/staff/fedi.jpg";
+import asserPhoto from "../assets/staff/asser.webp";
+import saharPhoto from "../assets/staff/sahar.webp";
+import youssefPhoto from "../assets/staff/youssef.webp";
+import israPhoto from "../assets/staff/isra.webp";
+import khouloudPhoto from "../assets/staff/khouloud.webp";
+import fediPhoto from "../assets/staff/fedi.webp";
 
-import houssemPhoto from "../assets/staff/houssem.jpg";
-import omarPhoto from "../assets/staff/omar.jpg";
-import bilelPhoto from "../assets/staff/bilel.jpg";
-import ghaithPhoto from "../assets/staff/ghaith.jpg";
-import zinePhoto from "../assets/staff/zin.png";
+import houssemPhoto from "../assets/staff/houssem.webp";
+import omarPhoto from "../assets/staff/omar.webp";
+import bilelPhoto from "../assets/staff/bilel.webp";
+import ghaithPhoto from "../assets/staff/ghaith.webp";
+import zinePhoto from "../assets/staff/zin.webp";
 
 /* ======================================================== */
 /* EXECUTIVE BOARD                                          */
@@ -102,6 +102,7 @@ const technicalTeam = [
 /* ======================================================== */
 
 const BoardCard = ({
+  isCopy,
   member,
   memberKey,
   isActive,
@@ -110,7 +111,7 @@ const BoardCard = ({
   return (
     <article
       role="button"
-      tabIndex={0}
+      tabIndex={isCopy ? -1 : 0}
       aria-pressed={isActive}
       aria-label={`${member.name}, ${member.role}`}
       onClick={() => onToggle(memberKey)}
@@ -363,7 +364,7 @@ const BoardCard = ({
             px-2.5
             py-1
 
-            text-[8px]
+            text-[12px]
             font-semibold
 
             uppercase
@@ -379,7 +380,7 @@ const BoardCard = ({
 
             sm:px-3
             sm:py-1.5
-            sm:text-[9px]
+            sm:text-[12px]
           "
         >
           OSSEC
@@ -433,7 +434,7 @@ const BoardCard = ({
           className="
             min-h-[18px]
 
-            text-[8px]
+            text-[12px]
             font-semibold
 
             uppercase
@@ -442,9 +443,9 @@ const BoardCard = ({
 
             tracking-[0.13em]
 
-            text-[#2A7999]
+            text-brand
 
-            sm:text-[10px]
+            sm:text-[12px]
           "
         >
           {member.role}
@@ -525,6 +526,10 @@ const BoardMarquee = ({
 
     let initializationFrame;
 
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+
     /*
      * The content is duplicated.
      * Half of scrollWidth therefore
@@ -577,6 +582,8 @@ const BoardMarquee = ({
        */
       if (
         !isDraggingRef.current &&
+        !reducedMotion.matches &&
+        !container.querySelector(":focus-visible") &&
         halfWidth > 0
       ) {
         /*
@@ -816,11 +823,11 @@ const BoardMarquee = ({
   /* ONE COPY OF MEMBERS                                    */
   /* ====================================================== */
 
-  const MemberSet = ({
-    copy,
-  }) => {
+  // A plain function, so cards are not rebuilt on every render.
+  const renderMembers = (copy) => {
     return (
       <div
+        aria-hidden={copy === "second"}
         className="
           flex
           shrink-0
@@ -841,6 +848,7 @@ const BoardMarquee = ({
 
           return (
             <BoardCard
+              isCopy={copy === "second"}
               key={`${copy}-${memberKey}`}
               member={member}
               memberKey={memberKey}
@@ -944,9 +952,9 @@ const BoardMarquee = ({
             w-max
           "
         >
-          <MemberSet copy="first" />
+          {renderMembers("first")}
 
-          <MemberSet copy="second" />
+          {renderMembers("second")}
         </div>
       </div>
 
@@ -1039,12 +1047,12 @@ const TeamHeading = ({
       >
         <span
           className="
-            text-[10px]
+            text-[12px]
             font-semibold
 
             tracking-[0.18em]
 
-            text-[#2A7999]
+            text-brand
 
             sm:text-xs
           "
@@ -1081,12 +1089,12 @@ const TeamHeading = ({
             className="
               mt-0.5
 
-              text-[11px]
+              text-[12px]
               leading-4
 
-              text-[#122150]/45
+              text-[#122150]/70
 
-              dark:text-white/40
+              dark:text-white/65
 
               sm:mt-1
               sm:text-sm
@@ -1129,8 +1137,6 @@ const BoardSection = () => {
 
         overflow-x-clip
 
-        scroll-mt-20
-
         bg-transparent
 
         py-12
@@ -1139,7 +1145,6 @@ const BoardSection = () => {
 
         dark:text-white
 
-        sm:scroll-mt-28
         sm:py-24
 
         lg:py-28
@@ -1218,24 +1223,6 @@ const BoardSection = () => {
           lg:px-12
         "
       >
-        <span
-          className="
-            text-[9px]
-            font-semibold
-
-            uppercase
-
-            tracking-[0.2em]
-
-            text-[#2A7999]
-
-            sm:text-xs
-            sm:tracking-[0.22em]
-          "
-        >
-          The people behind OSSEC
-        </span>
-
         <h2
           className="
             mx-auto
@@ -1270,9 +1257,9 @@ const BoardSection = () => {
             text-[13px]
             leading-6
 
-            text-[#122150]/55
+            text-[#122150]/70
 
-            dark:text-white/50
+            dark:text-white/65
 
             sm:mt-5
             sm:max-w-2xl

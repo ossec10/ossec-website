@@ -62,6 +62,18 @@ const AboutSection = () => {
       return;
     }
 
+    if (
+      window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches
+    ) {
+      const frame = requestAnimationFrame(() =>
+        setStatsProgress(1),
+      );
+
+      return () => cancelAnimationFrame(frame);
+    }
+
     const stopAnimation = () => {
       window.clearTimeout(
         animationDelayRef.current,
@@ -205,10 +217,6 @@ const AboutSection = () => {
   /*
    * Same progress for all three.
    */
-  const animatedYear = Math.round(
-    2012 * statsProgress,
-  );
-
   const animatedFollowers = Math.round(
     10000 * statsProgress,
   );
@@ -224,8 +232,6 @@ const AboutSection = () => {
         relative
         overflow-x-clip
 
-        scroll-mt-24
-
         bg-transparent
 
         pb-10
@@ -235,7 +241,6 @@ const AboutSection = () => {
 
         dark:text-white
 
-        sm:scroll-mt-32
         sm:pb-14
         sm:pt-24
       "
@@ -319,50 +324,7 @@ const AboutSection = () => {
           {/* ================================================= */}
           {/* ABOUT BADGE                                       */}
           {/* ================================================= */}
-
-          <div
-            className="
-              mb-5
-
-              flex
-              justify-center
-
-              sm:mb-9
-            "
-          >
-            <span
-              className="
-                inline-flex
-
-                rounded-full
-
-                border
-                border-[#2A7999]/20
-
-                bg-[#2A7999]/10
-
-                px-3
-                py-1.5
-
-                text-[10px]
-                font-semibold
-                uppercase
-
-                tracking-[0.18em]
-
-                text-[#2A7999]
-
-                sm:px-4
-                sm:py-2
-                sm:text-xs
-                sm:tracking-[0.2em]
-              "
-            >
-              About OSSEC
-            </span>
-          </div>
-
-          {/* ================================================= */}
+{/* ================================================= */}
           {/* INTRODUCTION                                      */}
           {/* ================================================= */}
 
@@ -414,7 +376,7 @@ const AboutSection = () => {
                     mt-1
                     block
 
-                    text-[#2A7999]
+                    text-brand
 
                     sm:mt-0
                   "
@@ -444,11 +406,11 @@ const AboutSection = () => {
                   text-[13px]
                   leading-[1.7]
 
-                  text-[#122150]/65
+                  text-[#122150]/70
 
                   [text-wrap:pretty]
 
-                  dark:text-white/60
+                  dark:text-white/65
 
                   sm:text-lg
                   sm:leading-9
@@ -472,11 +434,11 @@ const AboutSection = () => {
                   text-[13px]
                   leading-[1.7]
 
-                  text-[#122150]/65
+                  text-[#122150]/70
 
                   [text-wrap:pretty]
 
-                  dark:text-white/60
+                  dark:text-white/65
 
                   sm:mt-5
                   sm:text-lg
@@ -601,7 +563,7 @@ const AboutSection = () => {
 
                     bg-[#2A7999]/10
 
-                    text-[#2A7999]
+                    text-brand
 
                     sm:size-12
                   "
@@ -640,7 +602,7 @@ const AboutSection = () => {
                       sm:text-[2.7rem]
                     "
                   >
-                    {animatedYear}
+                    2012
                   </span>
 
                   <h3
@@ -667,12 +629,12 @@ const AboutSection = () => {
                     className="
                       mt-0.5
 
-                      text-[11px]
+                      text-[12px]
                       leading-4
 
-                      text-[#122150]/50
+                      text-[#122150]/70
 
-                      dark:text-white/45
+                      dark:text-white/65
 
                       sm:mt-1.5
                       sm:text-sm
@@ -779,7 +741,7 @@ const AboutSection = () => {
 
                     bg-[#2A7999]/10
 
-                    text-[#2A7999]
+                    text-brand
 
                     sm:size-12
                   "
@@ -833,7 +795,7 @@ const AboutSection = () => {
                         text-lg
                         font-semibold
 
-                        text-[#2A7999]
+                        text-brand
 
                         sm:text-3xl
                       "
@@ -866,12 +828,12 @@ const AboutSection = () => {
                     className="
                       mt-0.5
 
-                      text-[11px]
+                      text-[12px]
                       leading-4
 
-                      text-[#122150]/50
+                      text-[#122150]/70
 
-                      dark:text-white/45
+                      dark:text-white/65
 
                       sm:mt-1.5
                       sm:text-sm
@@ -974,7 +936,7 @@ const AboutSection = () => {
 
                     bg-[#2A7999]/10
 
-                    text-[#2A7999]
+                    text-brand
 
                     sm:size-12
                   "
@@ -1028,7 +990,7 @@ const AboutSection = () => {
                         text-lg
                         font-semibold
 
-                        text-[#2A7999]
+                        text-brand
 
                         sm:text-3xl
                       "
@@ -1061,12 +1023,12 @@ const AboutSection = () => {
                     className="
                       mt-0.5
 
-                      text-[11px]
+                      text-[12px]
                       leading-4
 
-                      text-[#122150]/50
+                      text-[#122150]/70
 
-                      dark:text-white/45
+                      dark:text-white/65
 
                       sm:mt-1.5
                       sm:text-sm
@@ -1102,24 +1064,7 @@ const AboutSection = () => {
                 sm:mb-10
               "
             >
-              <p
-                className="
-                  text-[10px]
-                  font-semibold
-                  uppercase
-
-                  tracking-[0.18em]
-
-                  text-[#2A7999]
-
-                  sm:text-xs
-                  sm:tracking-[0.2em]
-                "
-              >
-                Our values
-              </p>
-
-              <h3
+<h3
                 className="
                   mt-2
 
@@ -1201,7 +1146,7 @@ const AboutSection = () => {
                         text-xs
                         font-semibold
 
-                        text-[#2A7999]
+                        text-brand
 
                         sm:size-10
                         sm:text-sm
@@ -1238,9 +1183,9 @@ const AboutSection = () => {
                           text-[12px]
                           leading-5
 
-                          text-[#122150]/60
+                          text-[#122150]/70
 
-                          dark:text-white/55
+                          dark:text-white/65
 
                           sm:mt-3
                           sm:text-base

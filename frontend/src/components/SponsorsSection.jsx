@@ -64,8 +64,8 @@ const sponsors = [
     logo: "/sponsors/cni.png",
   },
   {
-    name: "JBMA",
-    logo: "/sponsors/jbma.png",
+    name: "BMABIT",
+    logo: "/sponsors/bmabit.png",
   },
   {
     name: "Maghreb",
@@ -77,159 +77,19 @@ const sponsors = [
 /* SPONSOR CARD                                             */
 /* ======================================================== */
 
-const SponsorCard = ({
-  sponsor,
-}) => {
-  return (
-    <article
-      className="
-        group
-
-        relative
-
-        flex
-
-        h-[92px]
-
-        items-center
-        justify-center
-
-        overflow-hidden
-
-        rounded-[1.15rem]
-
-        border
-        border-[#122150]/8
-
-        bg-white/45
-
-        p-2
-
-        shadow-[0_8px_24px_rgba(18,33,80,0.045)]
-
-        backdrop-blur-xl
-
-        transition-all
-        duration-300
-
-        hover:-translate-y-1
-        hover:border-[#2A7999]/25
-        hover:shadow-[0_14px_35px_rgba(42,121,153,0.10)]
-
-        dark:border-white/8
-        dark:bg-white/[0.035]
-
-        sm:h-[118px]
-        sm:rounded-[1.35rem]
-        sm:p-3
-
-        lg:h-[145px]
-        lg:rounded-[1.6rem]
-        lg:p-4
-      "
-    >
-      {/* ================================================== */}
-      {/* SUBTLE GLOW                                        */}
-      {/* ================================================== */}
-
-      <div
-        className="
-          pointer-events-none
-
-          absolute
-
-          -right-10
-          -top-10
-
-          size-24
-
-          rounded-full
-
-          bg-[#2A7999]/8
-
-          blur-2xl
-
-          transition-transform
-          duration-500
-
-          group-hover:scale-125
-        "
-      />
-
-      {/* ================================================== */}
-      {/* LOGO PLATE                                         */}
-      {/* ================================================== */}
-
-      <div
-        className="
-          relative
-          z-10
-
-          flex
-
-          h-[72px]
-          w-full
-
-          items-center
-          justify-center
-
-          overflow-hidden
-
-          rounded-[0.9rem]
-
-          border
-          border-[#122150]/5
-
-          bg-white/95
-
-          px-3
-          py-2
-
-          shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]
-
-          transition-transform
-          duration-300
-
-          group-hover:scale-[1.025]
-
-          sm:h-[92px]
-          sm:rounded-[1rem]
-          sm:px-4
-          sm:py-3
-
-          lg:h-[112px]
-          lg:rounded-[1.2rem]
-          lg:px-5
-          lg:py-4
-        "
-      >
-        <img
-          src={sponsor.logo}
-          alt={`${sponsor.name} logo`}
-          loading="lazy"
-          draggable="false"
-          className="
-            max-h-[46px]
-            max-w-[88%]
-
-            select-none
-
-            object-contain
-
-            transition-transform
-            duration-300
-
-            group-hover:scale-[1.035]
-
-            sm:max-h-[58px]
-
-            lg:max-h-[72px]
-          "
-        />
-      </div>
-    </article>
-  );
-};
+// The light tile and `mix-blend-multiply` hide the white background that most
+// of the logo files have.
+const SponsorCard = ({ sponsor }) => (
+  <article className="flex h-24 items-center justify-center rounded-[1.15rem] border border-[#122150]/10 bg-white transition-transform duration-300 hover:-translate-y-1 dark:border-transparent dark:bg-[#E8EEF2] sm:h-32 sm:rounded-[1.35rem] lg:h-[150px] lg:rounded-[1.6rem]">
+    <img
+      src={sponsor.logo}
+      alt={`${sponsor.name} logo`}
+      loading="lazy"
+      draggable="false"
+      className="max-h-[62%] max-w-[72%] select-none object-contain mix-blend-multiply"
+    />
+  </article>
+);
 
 /* ======================================================== */
 /* SPONSORS SECTION                                         */
@@ -245,8 +105,6 @@ const SponsorsSection = () => {
 
         overflow-x-clip
 
-        scroll-mt-20
-
         bg-transparent
 
         py-14
@@ -255,7 +113,6 @@ const SponsorsSection = () => {
 
         dark:text-white
 
-        sm:scroll-mt-28
         sm:py-20
 
         lg:py-24
@@ -286,45 +143,7 @@ const SponsorsSection = () => {
             delay={0.04}
             inView
           >
-            <div
-              className="
-                flex
-                justify-center
-              "
-            >
-              <span
-                className="
-                  inline-flex
-
-                  rounded-full
-
-                  border
-                  border-[#2A7999]/20
-
-                  bg-[#2A7999]/10
-
-                  px-3
-                  py-1.5
-
-                  text-[10px]
-                  font-semibold
-
-                  uppercase
-
-                  tracking-[0.18em]
-
-                  text-[#2A7999]
-
-                  sm:px-4
-                  sm:py-2
-                  sm:text-xs
-                  sm:tracking-[0.2em]
-                "
-              >
-                Sponsors & Partners
-              </span>
-            </div>
-          </BlurFade>
+</BlurFade>
 
           {/* ================================================= */}
           {/* HEADING                                          */}
@@ -365,7 +184,7 @@ const SponsorsSection = () => {
 
                 <span
                   className="
-                    text-[#2A7999]
+                    text-brand
                   "
                 >
                   {" "}
@@ -389,9 +208,9 @@ const SponsorsSection = () => {
                   text-[13px]
                   leading-6
 
-                  text-[#122150]/55
+                  text-[#122150]/70
 
-                  dark:text-white/50
+                  dark:text-white/65
 
                   sm:mt-6
                   sm:max-w-2xl
@@ -482,12 +301,12 @@ const SponsorsSection = () => {
 
                 text-center
 
-                text-[10px]
+                text-[12px]
                 leading-5
 
-                text-[#122150]/35
+                text-[#122150]/70
 
-                dark:text-white/30
+                dark:text-white/65
 
                 sm:mt-8
                 sm:max-w-2xl

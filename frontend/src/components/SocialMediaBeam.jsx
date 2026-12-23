@@ -1,8 +1,9 @@
 import { forwardRef, useRef } from "react";
 
-import logo from "../assets/logo.png";
-import darkLogo from "../assets/dark_logo.png";
+import logo from "../assets/logo.webp";
+import darkLogo from "../assets/dark_logo.webp";
 
+import { socialLinks } from "../data/site";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 
 const FacebookIcon = () => (
@@ -85,7 +86,7 @@ const SocialNode = forwardRef(
             flex size-12 shrink-0
             items-center justify-center
             rounded-xl bg-[#2A7999]/10
-            text-[#2A7999]
+            text-brand
             transition-all duration-300
             group-hover:bg-[#2A7999]
             group-hover:text-white
@@ -99,14 +100,14 @@ const SocialNode = forwardRef(
             {label}
           </span>
 
-          <span className="mt-0.5 block text-xs text-[#122150]/45 dark:text-white/45">
+          <span className="mt-0.5 block text-xs text-[#122150]/70 dark:text-white/65">
             {username}
           </span>
         </span>
 
         <span
           className="
-            ml-1 hidden text-sm text-[#2A7999]
+            ml-1 hidden text-sm text-brand
             transition-transform duration-300
             group-hover:translate-x-1
             sm:block
@@ -169,9 +170,7 @@ const SocialMediaBeam = () => {
       {/* Facebook */}
       <SocialNode
         ref={facebookRef}
-        href="https://www.facebook.com/ossec.tn"
-        label="Facebook"
-        username="OSSEC Tunisia"
+        {...socialLinks.facebook}
         icon={<FacebookIcon />}
         className="left-5 top-12 sm:left-10"
       />
@@ -179,9 +178,7 @@ const SocialMediaBeam = () => {
       {/* Instagram */}
       <SocialNode
         ref={instagramRef}
-        href="https://www.instagram.com/open.source.software.ensi.club/"
-        label="Instagram"
-        username="@open.source.software.ensi.club"
+        {...socialLinks.instagram}
         icon={<InstagramIcon />}
         className="bottom-12 left-5 sm:left-10"
       />
@@ -189,9 +186,7 @@ const SocialMediaBeam = () => {
       {/* LinkedIn */}
       <SocialNode
         ref={linkedinRef}
-        href="https://www.linkedin.com/company/ossec-ensi/"
-        label="LinkedIn"
-        username="OSSEC"
+        {...socialLinks.linkedin}
         icon={<LinkedInIcon />}
         className="right-5 top-1/2 -translate-y-1/2 sm:right-10"
       />
@@ -252,10 +247,10 @@ const SocialMediaBeam = () => {
           <span
             className="
               mt-2 whitespace-nowrap
-              text-[7px] font-semibold
-              uppercase tracking-[0.13em]
-              text-[#2A7999]
-              sm:text-[8px]
+              text-[12px] font-semibold
+              tracking-normal
+              text-brand
+              
             "
           >
             Connect with us
@@ -270,7 +265,8 @@ const SocialMediaBeam = () => {
         toRef={facebookRef}
         curvature={-70}
         duration={4}
-        pathColor="rgba(42, 121, 153, 0.18)"
+        pathColor="#2A7999"
+        pathOpacity={0.6}
         gradientStartColor="#122150"
         gradientStopColor="#2A7999"
       />
@@ -282,7 +278,8 @@ const SocialMediaBeam = () => {
         curvature={70}
         duration={4.5}
         delay={0.5}
-        pathColor="rgba(42, 121, 153, 0.18)"
+        pathColor="#2A7999"
+        pathOpacity={0.6}
         gradientStartColor="#122150"
         gradientStopColor="#2A7999"
       />
@@ -293,7 +290,8 @@ const SocialMediaBeam = () => {
         toRef={linkedinRef}
         duration={3.8}
         delay={1}
-        pathColor="rgba(42, 121, 153, 0.18)"
+        pathColor="#2A7999"
+        pathOpacity={0.6}
         gradientStartColor="#122150"
         gradientStopColor="#2A7999"
       />

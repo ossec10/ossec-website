@@ -1,5 +1,16 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import {
+  ArrowUpRight,
+  BookOpen,
+  FolderGit2,
+  Search,
+  Target,
+  Video,
+  Wrench,
+} from "lucide-react";
+import { useState } from "react";
+
+import { secondaryButton } from "./buttonStyles";
+import PageHeader from "./PageHeader";
 
 /* ======================================================== */
 /* RESOURCE DATA                                            */
@@ -8,7 +19,7 @@ import { Link } from "react-router-dom";
 const resourceCategories = [
   {
     title: "Courses",
-    icon: "📚",
+    icon: BookOpen,
     description:
       "Structured learning paths to build your cybersecurity foundations.",
     resources: [
@@ -53,7 +64,7 @@ const resourceCategories = [
 
   {
     title: "Hands-on Practice",
-    icon: "🎯",
+    icon: Target,
     description:
       "Vulnerable environments and CTF platforms to sharpen your skills.",
     resources: [
@@ -128,7 +139,7 @@ const resourceCategories = [
 
   {
     title: "YouTube",
-    icon: "🎬",
+    icon: Video,
     description:
       "Channels and playlists for visual learners and walkthrough enthusiasts.",
     resources: [
@@ -212,7 +223,7 @@ const resourceCategories = [
       },
       {
         name: "Rana Khalil",
-        url: "https://www.youtube.com/@RanaKhalil101/videos",
+        url: "https://www.youtube.com/c/RanaKhalil101",
         description:
           "Detailed PortSwigger lab walkthroughs and web security tutorials for aspiring pentesters.",
       },
@@ -221,7 +232,7 @@ const resourceCategories = [
 
   {
     title: "Repos",
-    icon: "💾",
+    icon: FolderGit2,
     description:
       "GitHub repositories packed with curated tools, resources, and challenges.",
     resources: [
@@ -248,7 +259,7 @@ const resourceCategories = [
 
   {
     title: "Misc",
-    icon: "🧰",
+    icon: Wrench,
     description:
       "Handy tools and references that don't fit neatly into other categories.",
     resources: [
@@ -266,448 +277,172 @@ const resourceCategories = [
 /* RESOURCE CARD                                            */
 /* ======================================================== */
 
-const ResourceCard = ({ resource }) => {
-  return (
-    <a
-      href={resource.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="
-        group
+const muted = "text-[#122150]/70 dark:text-white/65";
 
-        flex
-        flex-col
-
-        gap-2
-
-        rounded-2xl
-
-        border
-        border-[#122150]/8
-
-        bg-white/50
-
-        p-4
-
-        transition-all
-        duration-300
-
-        hover:-translate-y-0.5
-        hover:border-[#2A7999]/25
-        hover:bg-white/80
-        hover:shadow-[0_8px_30px_rgba(42,121,153,0.08)]
-
-        dark:border-white/8
-        dark:bg-white/[0.025]
-
-        dark:hover:border-[#2A7999]/30
-        dark:hover:bg-white/[0.05]
-
-        sm:p-5
-      "
-    >
-      {/* NAME + ARROW */}
-
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-
-          gap-3
-        "
-      >
-        <h3
-          className="
-            text-sm
-            font-semibold
-
-            tracking-[-0.01em]
-
-            text-[#122150]
-
-            dark:text-white
-
-            sm:text-[15px]
-          "
-        >
-          {resource.name}
-        </h3>
-
-        <span
-          className="
-            shrink-0
-
-            text-sm
-
-            text-[#2A7999]/40
-
-            transition-all
-            duration-300
-
-            group-hover:translate-x-0.5
-            group-hover:text-[#2A7999]
-          "
-        >
-          ↗
-        </span>
-      </div>
-
-      {/* DESCRIPTION */}
-
-      <p
-        className="
-          text-[12.5px]
-          leading-relaxed
-
-          text-[#122150]/60
-
-          dark:text-white/50
-
-          sm:text-[13px]
-        "
-      >
-        {resource.description}
-      </p>
-    </a>
-  );
-};
+const ResourceCard = ({ resource }) => (
+  <a
+    href={resource.url}
+    target="_blank"
+    rel="noreferrer"
+    className="group flex flex-col rounded-2xl border border-[#122150]/10 bg-white/60 p-5 transition-colors duration-200 hover:border-[#2A7999]/50 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#2A7999] dark:hover:bg-white/[0.06]"
+  >
+    <span className="flex items-start justify-between gap-3">
+      <span className="text-base font-semibold tracking-[-0.015em]">
+        {resource.name}
+      </span>
+      <ArrowUpRight
+        size={18}
+        aria-hidden="true"
+        className="mt-0.5 shrink-0 text-brand transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      />
+    </span>
+    <span className={`mt-2 text-sm leading-6 ${muted}`}>
+      {resource.description}
+    </span>
+  </a>
+);
 
 /* ======================================================== */
 /* CATEGORY SECTION                                         */
 /* ======================================================== */
 
-const CategorySection = ({ category, index }) => {
-  return (
-    <section
-      className="
-        relative
-
-        rounded-[1.5rem]
-
-        border
-        border-[#122150]/8
-
-        bg-white/35
-
-        p-5
-
-        shadow-[0_15px_50px_rgba(18,33,80,0.05)]
-
-        backdrop-blur-xl
-
-        dark:border-white/8
-        dark:bg-white/[0.02]
-
-        sm:rounded-[2rem]
-        sm:p-7
-
-        lg:p-8
-      "
-    >
-      {/* CATEGORY HEADER */}
-
-      <div
-        className="
-          mb-5
-
-          flex
-          items-center
-
-          gap-3
-
-          sm:mb-7
-          sm:gap-4
-        "
-      >
-        <span
-          className="
-            flex
-
-            size-10
-            shrink-0
-
-            items-center
-            justify-center
-
-            rounded-full
-
-            border
-            border-[#2A7999]/15
-
-            bg-[#2A7999]/8
-
-            text-lg
-
-            sm:size-12
-            sm:text-xl
-          "
-        >
-          {category.icon}
-        </span>
-
-        <div>
-          <h2
-            className="
-              text-base
-              font-semibold
-
-              tracking-[-0.02em]
-
-              text-[#122150]
-
-              dark:text-white
-
-              sm:text-lg
-            "
-          >
-            {category.title}
-          </h2>
-
-          <p
-            className="
-              mt-0.5
-
-              text-[11px]
-
-              text-[#122150]/50
-
-              dark:text-white/40
-
-              sm:text-xs
-            "
-          >
-            {category.description}
-          </p>
-        </div>
+const CategorySection = ({ category }) => (
+  <section className="rounded-[1.5rem] border border-[#122150]/10 bg-white/50 p-4 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.025] sm:rounded-[2rem] sm:p-7">
+    <div className="mb-5 flex items-center gap-3.5 px-1 sm:mb-6 sm:gap-4 sm:px-0">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#2A7999]/12 text-brand sm:size-12">
+        <category.icon size={21} strokeWidth={1.8} aria-hidden="true" />
+      </span>
+      <div>
+        <h2 className="text-xl font-semibold tracking-[-0.025em] sm:text-2xl">
+          {category.title}
+        </h2>
+        <p className={`mt-0.5 text-sm leading-6 ${muted}`}>
+          {category.description}
+        </p>
       </div>
+    </div>
 
-      {/* RESOURCE GRID */}
-
-      <div
-        className="
-          grid
-
-          gap-3
-
-          sm:grid-cols-2
-          sm:gap-4
-
-          lg:grid-cols-3
-        "
-      >
-        {category.resources.map(
-          (resource) => (
-            <ResourceCard
-              key={resource.name}
-              resource={resource}
-            />
-          ),
-        )}
-      </div>
-    </section>
-  );
-};
+    <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      {category.resources.map((resource) => (
+        <ResourceCard key={resource.name} resource={resource} />
+      ))}
+    </div>
+  </section>
+);
 
 /* ======================================================== */
 /* RESOURCES PAGE                                           */
 /* ======================================================== */
 
+const ALL = "All";
+const filters = [ALL, ...resourceCategories.map(({ title }) => title)];
+
+const findResources = (filter, query) => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+
+  return resourceCategories
+    .filter(({ title }) => filter === ALL || filter === title)
+    .map((category) => ({
+      ...category,
+      resources: category.resources.filter(({ name, description }) => {
+        const text = `${name} ${description} ${category.title}`.toLowerCase();
+        return words.every((word) => text.includes(word));
+      }),
+    }))
+    .filter(({ resources }) => resources.length > 0);
+};
+
 const ResourcesPage = () => {
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, []);
+  const [filter, setFilter] = useState(ALL);
+  const [query, setQuery] = useState("");
+
+  const categories = findResources(filter, query);
+  const count = categories.reduce(
+    (total, { resources }) => total + resources.length,
+    0,
+  );
 
   return (
-    <main
-      className="
-        relative
-        z-10
+    <main className="relative z-10 min-h-screen px-4 pb-20 pt-28 text-[#122150] dark:text-white sm:px-6 sm:pt-32 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <PageHeader title="Cybersecurity resources">
+          A personally curated list of the best courses, practice labs,
+          channels, and tools to level up your cybersecurity skills.
+        </PageHeader>
 
-        mx-auto
-
-        max-w-6xl
-
-        px-4
-        pb-20
-        pt-28
-
-        sm:px-6
-        sm:pb-28
-        sm:pt-32
-
-        lg:px-8
-        lg:pt-36
-      "
-    >
-      {/* ================================================== */}
-      {/* PAGE HEADER                                        */}
-      {/* ================================================== */}
-
-      <div
-        className="
-          mb-10
-
-          text-center
-
-          sm:mb-14
-        "
-      >
-        <p
-          className="
-            mb-3
-
-            text-[10px]
-            font-semibold
-
-            uppercase
-
-            tracking-[0.2em]
-
-            text-[#2A7999]
-
-            sm:text-xs
-          "
-        >
-          Curated Collection
-        </p>
-
-        <h1
-          className="
-            text-2xl
-            font-bold
-
-            tracking-[-0.03em]
-
-            text-[#122150]
-
-            dark:text-white
-
-            sm:text-3xl
-
-            lg:text-4xl
-          "
-        >
-          Cybersecurity Resources
-        </h1>
-
-        <p
-          className="
-            mx-auto
-
-            mt-3
-
-            max-w-xl
-
-            text-sm
-            leading-relaxed
-
-            text-[#122150]/55
-
-            dark:text-white/45
-
-            sm:mt-4
-            sm:text-[15px]
-          "
-        >
-          A personally curated list of the best courses,
-          practice labs, channels, and tools to level up
-          your cybersecurity skills.
-        </p>
-      </div>
-
-      {/* ================================================== */}
-      {/* CATEGORY SECTIONS                                  */}
-      {/* ================================================== */}
-
-      <div
-        className="
-          flex
-          flex-col
-
-          gap-6
-
-          sm:gap-8
-        "
-      >
-        {resourceCategories.map(
-          (category, index) => (
-            <CategorySection
-              key={category.title}
-              category={category}
-              index={index}
+        {/* Stays in reach while scrolling, except on phones where it would
+            take too much of the screen. */}
+        <div className="z-20 mb-5 flex flex-col gap-3 rounded-[1.5rem] border border-[#122150]/10 bg-white/90 p-3 shadow-[0_14px_40px_rgba(18,33,80,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0C1424]/90 sm:sticky sm:top-20 sm:mb-7 lg:flex-row lg:items-center">
+          <label className="relative block lg:w-80 lg:shrink-0">
+            <span className="sr-only">Search resources</span>
+            <Search
+              size={18}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand"
             />
-          ),
-        )}
-      </div>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by name or topic"
+              className="h-11 w-full rounded-full border border-[#122150]/15 bg-transparent pl-11 pr-4 text-base placeholder:text-[#122150]/60 dark:border-white/15 dark:placeholder:text-white/60 sm:text-sm"
+            />
+          </label>
 
-      {/* ================================================== */}
-      {/* BACK TO HOME                                       */}
-      {/* ================================================== */}
-
-      <div
-        className="
-          mt-12
-
-          flex
-          justify-center
-
-          sm:mt-16
-        "
-      >
-        <Link
-          to="/"
-          className="
-            group
-
-            inline-flex
-
-            items-center
-
-            gap-2
-
-            rounded-full
-
-            border
-            border-[#122150]/10
-
-            bg-white/50
-
-            px-5
-            py-2.5
-
-            text-[13px]
-            font-medium
-
-            text-[#122150]/70
-
-            transition-all
-            duration-300
-
-            hover:border-[#2A7999]/25
-            hover:text-[#2A7999]
-
-            dark:border-white/10
-            dark:bg-white/[0.03]
-            dark:text-white/60
-
-            dark:hover:border-[#2A7999]/25
-            dark:hover:text-[#2A7999]
-          "
-        >
-          <span
-            className="
-              transition-transform
-              duration-300
-
-              group-hover:-translate-x-0.5
-            "
+          <div
+            role="group"
+            aria-label="Category"
+            className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] max-sm:-mx-3 max-sm:px-3"
           >
-            ←
-          </span>
+            {filters.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={filter === name}
+                onClick={() => setFilter(name)}
+                className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors duration-200 ${
+                  filter === name
+                    ? "bg-[#122150] text-white dark:bg-[#2A7999]"
+                    : "text-[#122150]/75 hover:bg-[#2A7999]/12 hover:text-brand dark:text-white/75"
+                }`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
 
-          <span>Back to Home</span>
-        </Link>
+          <p
+            aria-live="polite"
+            className={`px-1 text-sm tabular-nums max-lg:sr-only lg:ml-auto lg:pr-3 ${muted}`}
+          >
+            {count} {count === 1 ? "resource" : "resources"}
+          </p>
+        </div>
+
+        <div className="space-y-5 sm:space-y-7">
+          {categories.map((category) => (
+            <CategorySection key={category.title} category={category} />
+          ))}
+        </div>
+
+        {count === 0 && (
+          <div className="py-14 text-center">
+            <p className="text-lg font-semibold">
+              Nothing matches “{query.trim()}”
+              {filter !== ALL && ` in ${filter}`}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setFilter(ALL);
+              }}
+              className={`${secondaryButton} mt-5`}
+            >
+              Show all resources
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );

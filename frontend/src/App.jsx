@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Route,
+  Routes,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom";
 
 import AboutSection from "./components/AboutSection";
 import BoardSection from "./components/BoardSection";
@@ -13,6 +18,7 @@ import HomeStorySection from "./components/HomeStorySection";
 import InstallPartyPage from "./components/InstallPartyPage";
 import LoadingScreen from "./components/LoadingScreen";
 import NavBar from "./components/NavBar";
+import NotFoundPage from "./components/NotFoundPage";
 import ProjectsPage from "./components/ProjectsPage";
 import ShirtSection from "./components/ShirtSection";
 import SponsorsSection from "./components/SponsorsSection";
@@ -24,8 +30,28 @@ import SponsorsSection from "./components/SponsorsSection";
 import TuniHackPage from "./components/TuniHackPage";
 import ResourcesPage from "./components/ResourcesPage";
 
-const LOADING_DISPLAY_TIME = 4000;
-const LOADING_FADE_TIME = 700;
+const SITE_TITLE =
+  "OSSEC | Open source and cybersecurity club at ENSI";
+
+// Pages with their own content. Every other known path is a home section.
+const pageTitles = {
+  "/calendar": "Events calendar",
+  "/projects": "Projects",
+  "/resources": "Cybersecurity resources",
+  "/tunihack": "TuniHack",
+  "/install-party": "Install Party",
+};
+
+const homePaths = [
+  "/",
+  "/about",
+  "/ecosystem",
+  "/board",
+  "/shirt",
+  "/events",
+  "/sponsors",
+  "/contact",
+];
 
 /* ======================================================== */
 /* HOME PAGE                                                */
@@ -60,6 +86,9 @@ const HomePage = () => {
 /* ======================================================== */
 
 const SectionPage = ({ sectionId }) => {
+  // A new key on every click, so choosing the same link again still scrolls.
+  const { key } = useLocation();
+
   useEffect(() => {
     const scrollToSection = () => {
       if (sectionId === "home") {
@@ -87,7 +116,7 @@ const SectionPage = ({ sectionId }) => {
     );
 
     return () => clearTimeout(timeout);
-  }, [sectionId]);
+  }, [sectionId, key]);
 
   return <HomePage />;
 };
@@ -97,41 +126,41 @@ const SectionPage = ({ sectionId }) => {
 /* ======================================================== */
 
 function App() {
-  const [isLoading, setIsLoading] =
-    useState(true);
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
 
-  const [isLeaving, setIsLeaving] =
-    useState(false);
-
-  /* ====================================================== */
-  /* INITIAL LOADING SCREEN                                 */
-  /* ====================================================== */
+  // "loading" -> "leaving" (the page shows behind the fading graph) -> "done"
+  const [phase, setPhase] = useState("loading");
+  const handleLeave = useCallback(() => setPhase("leaving"), []);
+  const handleDone = useCallback(() => setPhase("done"), []);
 
   useEffect(() => {
-    const leaveTimer = setTimeout(() => {
-      setIsLeaving(true);
-    }, LOADING_DISPLAY_TIME);
+    const path = pathname.replace(/(.)\/$/, "$1");
+    const isHome = homePaths.includes(path);
 
-    const finishTimer = setTimeout(() => {
-      setIsLoading(false);
-    }, LOADING_DISPLAY_TIME + LOADING_FADE_TIME);
+    document.title = isHome
+      ? SITE_TITLE
+      : `${pageTitles[path] ?? "Page not found"} | OSSEC`;
 
-    return () => {
-      clearTimeout(leaveTimer);
-      clearTimeout(finishTimer);
-    };
-  }, []);
-
-  if (isLoading) {
-    return (
-      <LoadingScreen
-        isLeaving={isLeaving}
-      />
-    );
-  }
+    // Home sections scroll themselves. Back and forward keep their position.
+    if (!isHome && navigationType !== "POP") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [pathname, navigationType]);
 
   return (
+    <>
+      {phase !== "done" && (
+        <LoadingScreen onLeave={handleLeave} onDone={handleDone} />
+      )}
+
     <div
+      inert={phase === "loading"}
+      style={
+        phase === "loading"
+          ? { visibility: "hidden" }
+          : undefined
+      }
       className="
         relative
         min-h-screen
@@ -360,27 +389,11 @@ function App() {
             element={<ResourcesPage />}
           />
 
-          {/*
-            We will add these individually as we build them:
-
-            <Route
-              path="/install-party"
-              element={<InstallPartyPage />}
-            />
-
-            <Route
-              path="/capture-the-cup"
-              element={<CaptureTheCupPage />}
-            />
-
-            <Route
-              path="/fork-and-flag"
-              element={<ForkAndFlagPage />}
-            />
-          */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
     </div>
+    </>
   );
 }
 

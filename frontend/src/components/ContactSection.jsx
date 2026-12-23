@@ -1,3 +1,8 @@
+import { Link } from "react-router-dom";
+
+import { footerLinks, joinUrl, socialLinks } from "../data/site";
+import { primaryButton } from "./buttonStyles";
+import SocialLinks from "./SocialLinks";
 import SocialMediaBeam from "./SocialMediaBeam";
 import SectionReveal from "./SectionReveal";
 //
@@ -9,8 +14,6 @@ const ContactSection = () => {
         relative
         overflow-x-clip
 
-        scroll-mt-20
-
         bg-transparent
 
         py-14
@@ -19,7 +22,6 @@ const ContactSection = () => {
 
         dark:text-white
 
-        sm:scroll-mt-28
         sm:py-20
 
         lg:py-24
@@ -61,39 +63,7 @@ const ContactSection = () => {
             "
           >
             {/* Badge */}
-            <span
-              className="
-                inline-flex
-
-                rounded-full
-
-                border
-                border-[#2A7999]/20
-
-                bg-[#2A7999]/10
-
-                px-3
-                py-1.5
-
-                text-[10px]
-                font-semibold
-
-                uppercase
-
-                tracking-[0.18em]
-
-                text-[#2A7999]
-
-                sm:px-4
-                sm:py-2
-                sm:text-xs
-                sm:tracking-[0.2em]
-              "
-            >
-              Contact OSSEC
-            </span>
-
-            {/* Heading */}
+{/* Heading */}
             <h2
               className="
                 mx-auto
@@ -122,7 +92,7 @@ const ContactSection = () => {
                 className="
                   block
 
-                  text-[#2A7999]
+                  text-brand
                 "
               >
                 the OSSEC community.
@@ -141,9 +111,9 @@ const ContactSection = () => {
                 text-[13px]
                 leading-6
 
-                text-[#122150]/55
+                text-[#122150]/70
 
-                dark:text-white/50
+                dark:text-white/65
 
                 sm:mt-6
                 sm:max-w-2xl
@@ -159,6 +129,21 @@ const ContactSection = () => {
               across our social media
               platforms.
             </p>
+
+            <div className="mt-7 flex flex-col items-center gap-4 sm:mt-8">
+              <p className="text-lg font-semibold tracking-[-0.02em]">
+                Want to join OSSEC?
+              </p>
+
+              <a
+                href={joinUrl || socialLinks.instagram.href}
+                target="_blank"
+                rel="noreferrer"
+                className={`${primaryButton} min-h-12 px-7 text-base`}
+              >
+                {joinUrl ? "Fill in the join form" : "Message us on Instagram"}
+              </a>
+            </div>
           </div>
 
           {/* ================================================= */}
@@ -166,39 +151,8 @@ const ContactSection = () => {
           {/* ================================================= */}
 
           {/* PHONE */}
-          <div
-            className="
-              relative
 
-              mx-auto
-
-              h-[390px]
-              max-w-[390px]
-
-              overflow-hidden
-
-              sm:hidden
-            "
-          >
-            <div
-              className="
-                absolute
-
-                left-1/2
-                top-0
-
-                w-[118%]
-
-                origin-top
-
-                -translate-x-1/2
-
-                scale-[0.84]
-              "
-            >
-              <SocialMediaBeam />
-            </div>
-          </div>
+          <SocialLinks className="border-b-0 sm:hidden" />
 
           {/* TABLET + DESKTOP */}
           <div
@@ -238,14 +192,29 @@ const ContactSection = () => {
               lg:pt-8
             "
           >
+            <nav aria-label="Footer" className="mb-6">
+              <ul className="flex flex-wrap justify-center gap-x-6">
+                {footerLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      to={link.href}
+                      className="inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
             <p
               className="
-                text-[11px]
+                text-[12px]
                 leading-5
 
-                text-[#122150]/45
+                text-[#122150]/70
 
-                dark:text-white/40
+                dark:text-white/65
 
                 sm:text-sm
                 sm:leading-7
@@ -259,14 +228,14 @@ const ContactSection = () => {
               className="
                 mt-2
 
-                text-[9px]
+                text-[12px]
                 font-medium
 
                 uppercase
 
                 tracking-[0.2em]
 
-                text-[#2A7999]
+                text-brand
 
                 sm:text-xs
                 sm:tracking-[0.16em]
